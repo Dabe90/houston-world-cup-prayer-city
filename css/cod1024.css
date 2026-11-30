@@ -664,6 +664,24 @@ tr.month-row.theme-fire td { background: #fbe7de; color: #8f2f12; }
 .prayer-card .kicker { color: var(--gold); }
 .prayer-card p { color: rgba(255, 255, 255, 0.8); }
 .prayer-card .big { font-family: var(--head); font-size: 2rem; color: #fff; margin: 4px 0; }
+.whatsapp-card {
+  margin-top: 18px;
+  border-left: 4px solid #25d366;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 48%);
+}
+.whatsapp-card .kicker { color: #15803d; }
+.whatsapp-card .btn-whatsapp {
+  display: inline-block;
+  background: #25d366;
+  color: #fff;
+  border: 0;
+  font-weight: 800;
+}
+.whatsapp-card .btn-whatsapp:hover {
+  background: #1da851;
+  color: #fff;
+  text-decoration: none;
+}
 .item { border-bottom: 1px solid var(--hair); padding: 16px 0; }
 .item:last-child { border-bottom: 0; }
 .empty { color: var(--muted); padding: 18px; text-align: center; background: #f7f5fb; border-radius: 12px; margin: 0; }
