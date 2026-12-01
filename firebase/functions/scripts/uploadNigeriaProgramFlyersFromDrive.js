@@ -6,19 +6,21 @@
  *
  * Drive folders (share as Viewer with firebase-adminsdk-fbsvc@bible-study-dashboard-99f2d.iam.gserviceaccount.com):
  *   November: 1SPfR2AyckR9iqGD6DRLCBq4JYiu1b2p-
- *   December: 1T15uZ5fz7rqYhzbPsLRDiYUWVnxPp_05
+ *   December 2026: 1T15uZ5fz7rqYhzbPsLRDiYUWVnxPp_05
+ *   All 2027 months: 1dE4P5FLVzAd9noFclZPsd7yJ9hw3E89C
  *
  * Usage (from firebase/functions):
  *   $env:GOOGLE_APPLICATION_CREDENTIALS="..\..\bible-study-dashboard-99f2d-firebase-adminsdk-fbsvc-acf38364bd.json"
  *   node scripts/uploadNigeriaProgramFlyersFromDrive.js --folder=november --commit
  *   node scripts/uploadNigeriaProgramFlyersFromDrive.js --folder=december --commit
+ *   node scripts/uploadNigeriaProgramFlyersFromDrive.js --folder=2027 --month=1 --year=2027 --commit
  *   node scripts/uploadNigeriaProgramFlyersFromDrive.js --local="C:\path\to\December 2026" --month=12 --commit
  */
 
 const fs = require('fs');
 const path = require('path');
 const { GoogleAuth } = require('google-auth-library');
-const YEAR = 2026;
+let RUN_YEAR = 2026;
 const EVENTS = [
   { year: 2026, month: 11, day: 9, title: 'Workers Prayer and Fasting', dateKey: '2026-11-09' },
   { year: 2026, month: 11, day: 27, title: 'Holy Ghost Special Service: The Ever-Present Help', dateKey: '2026-11-27' },
@@ -47,7 +49,25 @@ const FOLDER_MIME = 'application/vnd.google-apps.folder';
 const DRIVE_FOLDERS = {
   november: '1SPfR2AyckR9iqGD6DRLCBq4JYiu1b2p-',
   december: '1T15uZ5fz7rqYhzbPsLRDiYUWVnxPp_05',
+  '2027': '1dE4P5FLVzAd9noFclZPsd7yJ9hw3E89C',
+  all2027: '1dE4P5FLVzAd9noFclZPsd7yJ9hw3E89C',
 };
+
+const MONTH_SHORT = [
+  '',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 function parseArgs(argv) {
   const out = { commit: false };
@@ -87,35 +107,86 @@ function scoreMatch(fileName, title) {
   return hit / Math.max(words.length, 1);
 }
 
-async function listDriveFiles(auth, folderId) {
+async function listDriveChildren(auth, folderId) {
   const client = await auth.getClient();
   const q = `'${folderId}' in parents and trashed=false`;
   let pageToken = '';
-  const files = [];
+  const items = [];
   do {
     const url =
       `${DRIVE_API}/files?q=${encodeURIComponent(q)}` +
       '&fields=nextPageToken,files(id,name,mimeType)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true' +
       (pageToken ? `&pageToken=${pageToken}` : '');
     const res = await client.request({ url });
-    for (const f of res.data.files || []) {
-      if (f.mimeType === FOLDER_MIME) continue;
-      if (/^image\//.test(f.mimeType) || /\.(png|jpe?g|webp|gif)$/i.test(f.name)) {
-        files.push(f);
-      }
-    }
+    items.push(...(res.data.files || []));
     pageToken = res.data.nextPageToken || '';
   } while (pageToken);
+  return items;
+}
+
+async function listDriveFiles(auth, folderId, depth) {
+  depth = depth || 0;
+  if (depth > 8) return [];
+  const items = await listDriveChildren(auth, folderId);
+  const files = [];
+  for (const f of items) {
+    if (f.mimeType === FOLDER_MIME) {
+      files.push(...(await listDriveFiles(auth, f.id, depth + 1)));
+      continue;
+    }
+    if (/^image\//.test(f.mimeType) || /\.(png|jpe?g|webp|gif)$/i.test(f.name)) {
+      files.push(f);
+    }
+  }
   return files;
 }
 
 function eventsForMonth(month) {
-  return EVENTS.filter((e) => e.month === month && e.year === YEAR);
+  return EVENTS.filter((e) => e.month === month && e.year === RUN_YEAR);
+}
+
+function monthFolderPattern(month) {
+  const mm = String(month).padStart(2, '0');
+  const name = MONTH_SHORT[month] || '';
+  return new RegExp('(^|/)' + mm + '[_\\-]?' + name + '|' + name + '\\s*' + RUN_YEAR, 'i');
+}
+
+async function resolveDriveRoot(auth, args) {
+  const key = String(args.folder || '');
+  const rootId = DRIVE_FOLDERS[key];
+  if (!rootId) return null;
+  if (key !== '2027' && key !== 'all2027') return rootId;
+  const month = parseInt(args.month, 10);
+  if (!month) return rootId;
+  const children = await listDriveChildren(auth, rootId);
+  const hit = children.find(
+    (c) => c.mimeType === FOLDER_MIME && monthFolderPattern(month).test(c.name)
+  );
+  return hit ? hit.id : rootId;
+}
+
+function preferSiteFlyerFiles(files) {
+  const list = files.slice();
+  const instagram = list.filter((f) => {
+    const name = typeof f === 'string' ? path.basename(f) : f.name;
+    return /instagram/i.test(name) && /main_flyer|main-flyer|main flyer/i.test(name);
+  });
+  if (instagram.length) return instagram;
+  const ig = list.filter((f) => {
+    const name = typeof f === 'string' ? path.basename(f) : f.name;
+    return /instagram/i.test(name);
+  });
+  if (ig.length) return ig;
+  return list;
 }
 
 function readExistingManifest() {
   const out = {
-    driveFolders: { november2026: DRIVE_FOLDERS.november, december2026: DRIVE_FOLDERS.december },
+    driveFolders: {
+      november2026: DRIVE_FOLDERS.november,
+      december2026: DRIVE_FOLDERS.december,
+      all2027: DRIVE_FOLDERS.all2027,
+    },
     byDateKey: {},
     byTitlePattern: [],
   };
@@ -185,7 +256,7 @@ function assignFilesToEvents(files, month, outDir, commit) {
     const srcName = typeof best === 'string' ? best : best.name;
     const ext = path.extname(srcName) || '.png';
     const safe = slug(srcName) + ext;
-    const rel = `2026-${String(month).padStart(2, '0')}/${safe}`;
+    const rel = `${RUN_YEAR}-${String(month).padStart(2, '0')}/${safe}`;
     const dest = path.join(outDir, rel);
     manifest.byDateKey[ev.dateKey] = `images/ddbs-nigeria/programs/${rel}`;
     if (commit) {
@@ -212,6 +283,7 @@ async function downloadDriveFile(auth, file, dest) {
 
 async function main() {
   const args = parseArgs(process.argv);
+  RUN_YEAR = args.year != null ? parseInt(args.year, 10) : 2026;
   const month =
     args.month != null
       ? parseInt(args.month, 10)
@@ -221,7 +293,7 @@ async function main() {
           ? 11
           : 0;
   if (!month) {
-    console.error('Use --folder=november|december or --local=... --month=11|12');
+    console.error('Use --folder=november|december|2027 with --month=1-12, or --local=... --month=');
     process.exit(1);
   }
 
@@ -237,34 +309,51 @@ async function main() {
       .filter((n) => /\.(png|jpe?g|webp|gif)$/i.test(n))
       .map((n) => path.join(dir, n));
   } else {
-    const folderId = DRIVE_FOLDERS[String(args.folder || '')];
-    if (!folderId) {
-      console.error('Use --folder=november or --folder=december');
+    const folderKey = String(args.folder || '');
+    if (!DRIVE_FOLDERS[folderKey]) {
+      console.error('Use --folder=november, december, or 2027');
       process.exit(1);
     }
     const auth = new GoogleAuth({ scopes: SCOPES });
+    const folderId = await resolveDriveRoot(auth, args);
     const driveFiles = await listDriveFiles(auth, folderId);
     if (!driveFiles.length) {
+      const top = await listDriveChildren(auth, folderId);
       console.error(
-        'No images in Drive folder. Share the folder (Viewer) with firebase-adminsdk-fbsvc@bible-study-dashboard-99f2d.iam.gserviceaccount.com or use --local.'
+        'No images in Drive folder (top-level items: ' +
+          top.length +
+          '). Share the folder (Viewer) with firebase-adminsdk-fbsvc@bible-study-dashboard-99f2d.iam.gserviceaccount.com or use --local.'
       );
+      if (top.length) {
+        top.slice(0, 12).forEach((f) => console.error(' -', f.name, '|', f.mimeType));
+      }
       process.exit(2);
     }
-    files = driveFiles;
+    files = preferSiteFlyerFiles(driveFiles);
     if (args.commit) {
       for (const f of driveFiles) {
-        const dest = path.join(IMG_ROOT, `2026-${String(month).padStart(2, '0')}`, slug(f.name) + path.extname(f.name));
+        const dest = path.join(
+          IMG_ROOT,
+          `${RUN_YEAR}-${String(month).padStart(2, '0')}`,
+          slug(path.basename(f.name)) + path.extname(f.name)
+        );
         await downloadDriveFile(auth, f, dest);
         console.log('Downloaded', f.name);
       }
-      files = driveFiles.map((f) =>
-        path.join(IMG_ROOT, `2026-${String(month).padStart(2, '0')}`, slug(f.name) + path.extname(f.name))
+      files = preferSiteFlyerFiles(
+        driveFiles.map((f) =>
+          path.join(
+            IMG_ROOT,
+            `${RUN_YEAR}-${String(month).padStart(2, '0')}`,
+            slug(path.basename(f.name)) + path.extname(f.name)
+          )
+        )
       );
     }
   }
 
-  const monthDir = path.join(IMG_ROOT, `2026-${String(month).padStart(2, '0')}`);
-  const manifest = assignFilesToEvents(files, month, monthDir, !!args.commit);
+  const monthDir = path.join(IMG_ROOT, `${RUN_YEAR}-${String(month).padStart(2, '0')}`);
+  const manifest = assignFilesToEvents(preferSiteFlyerFiles(files), month, monthDir, !!args.commit);
   if (args.commit) writeManifest(manifest);
   else console.log('Add --commit to copy/download and write manifest.');
 }
