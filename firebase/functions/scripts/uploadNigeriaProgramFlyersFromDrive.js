@@ -19,6 +19,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { GoogleAuth } = require('google-auth-library');
 let RUN_YEAR = 2026;
 
@@ -116,6 +117,25 @@ function eventsForRunYear(year) {
 const ROOT = path.join(__dirname, '..', '..', '..');
 const IMG_ROOT = path.join(ROOT, 'images', 'ddbs-nigeria', 'programs');
 const MANIFEST_PATH = path.join(ROOT, 'js', 'ddbs-nigeria-flyer-manifest.js');
+const PROGRAMS_PATH = path.join(ROOT, 'js', 'ddbs-nigeria-programs.js');
+let cachedSitePrograms = null;
+
+function getSitePrograms() {
+  if (cachedSitePrograms) return cachedSitePrograms;
+  if (!fs.existsSync(PROGRAMS_PATH)) return null;
+  const sandbox = { global: {}, window: {} };
+  sandbox.global = sandbox.window;
+  try {
+    vm.runInNewContext(fs.readFileSync(PROGRAMS_PATH, 'utf8'), sandbox, {
+      filename: 'ddbs-nigeria-programs.js',
+    });
+  } catch (e) {
+    console.warn('Could not load site calendar:', e.message);
+    return null;
+  }
+  cachedSitePrograms = sandbox.global.DDBSNigeriaPrograms || sandbox.window.DDBSNigeriaPrograms;
+  return cachedSitePrograms;
+}
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
@@ -220,6 +240,18 @@ async function listDriveFiles(auth, folderId, depth) {
 }
 
 function eventsForMonth(month) {
+  const P = getSitePrograms();
+  if (P && Array.isArray(P.EVENTS)) {
+    return P.EVENTS.filter((e) => e.month === month && e.year === RUN_YEAR).map((e) => ({
+      year: e.year,
+      month: e.month,
+      day: e.day,
+      endDay: e.endDay,
+      title: e.title,
+      dateKey: e.dateKey,
+      kind: e.kind,
+    }));
+  }
   return eventsForRunYear(RUN_YEAR).filter((e) => e.month === month);
 }
 
@@ -308,18 +340,12 @@ function writeManifest(manifest) {
     '    byDateKey: {\n' +
     dateLines +
     '\n    },\n' +
-    '    byDateTitleKey: ' +
-    JSON.stringify(
-      Object.keys(manifest.byDateTitleKey || {}).reduce((acc, k) => {
-        const v = manifest.byDateTitleKey[k];
-        const prefix = 'images/ddbs-nigeria/programs/';
-        acc[k] = v.indexOf(prefix) === 0 ? "BASE + '" + v.slice(prefix.length) + "'" : v;
-        return acc;
-      }, {}),
-      null,
-      2
-    ).replace(/"BASE \+ '([^']+)'"/g, "BASE + '$1'") +
-    ',\n' +
+    '    byDateTitleKey: {\n' +
+    Object.keys(manifest.byDateTitleKey || {})
+      .sort()
+      .map((k) => "      '" + k + "': " + pathToJs(manifest.byDateTitleKey[k]))
+      .join(',\n') +
+    '\n    },\n' +
     '    byTitlePattern: ' +
     JSON.stringify(manifest.byTitlePattern || [], null, 2) +
     ',\n' +
@@ -367,13 +393,29 @@ function assignFilesToEvents(files, month, outDir, commit) {
       srcPath &&
       path.resolve(path.dirname(srcPath)) === path.resolve(outDir);
     if (alreadyInMonthDir) {
-      manifest.byDateKey[ev.dateKey] = `images/ddbs-nigeria/programs/${monthTag}/${srcName}`;
-      if (commit) console.log('Mapped', ev.title, '→', monthTag + '/' + srcName);
-      else console.log('DRY', ev.title, '←', srcName, '→', monthTag + '/' + srcName);
+      const webPath = `images/ddbs-nigeria/programs/${monthTag}/${srcName}`;
+      if (manifest.byDateKey[ev.dateKey] && manifest.byDateKey[ev.dateKey] !== webPath) {
+        const k = ev.dateKey + '\u241e' + ev.title;
+        manifest.byDateTitleKey = manifest.byDateTitleKey || {};
+        manifest.byDateTitleKey[k] = webPath;
+        if (commit) console.log('Mapped', ev.title, '(by title) →', monthTag + '/' + srcName);
+        else console.log('DRY', ev.title, '(by title) ←', srcName);
+      } else {
+        manifest.byDateKey[ev.dateKey] = webPath;
+        if (commit) console.log('Mapped', ev.title, '→', monthTag + '/' + srcName);
+        else console.log('DRY', ev.title, '←', srcName, '→', monthTag + '/' + srcName);
+      }
       used.add(srcName);
       return;
     }
-    manifest.byDateKey[ev.dateKey] = `images/ddbs-nigeria/programs/${rel}`;
+    const webCopy = `images/ddbs-nigeria/programs/${rel}`;
+    if (manifest.byDateKey[ev.dateKey] && manifest.byDateKey[ev.dateKey] !== webCopy) {
+      const k = ev.dateKey + '\u241e' + ev.title;
+      manifest.byDateTitleKey = manifest.byDateTitleKey || {};
+      manifest.byDateTitleKey[k] = webCopy;
+    } else {
+      manifest.byDateKey[ev.dateKey] = webCopy;
+    }
     if (commit) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       if (srcPath) {
@@ -392,6 +434,7 @@ function assignFilesToEvents(files, month, outDir, commit) {
     byDate[k] = manifest.byDateKey[k];
   });
   manifest.byDateKey = byDate;
+  manifest.byDateTitleKey = manifest.byDateTitleKey || {};
   return manifest;
 }
 
