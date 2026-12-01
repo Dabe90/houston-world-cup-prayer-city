@@ -21,23 +21,97 @@ const fs = require('fs');
 const path = require('path');
 const { GoogleAuth } = require('google-auth-library');
 let RUN_YEAR = 2026;
-const EVENTS = [
-  { year: 2026, month: 11, day: 9, title: 'Workers Prayer and Fasting', dateKey: '2026-11-09' },
-  { year: 2026, month: 11, day: 27, title: 'Holy Ghost Special Service: The Ever-Present Help', dateKey: '2026-11-27' },
-  { year: 2026, month: 11, day: 28, title: 'Special Monthly Bible Study: How to avoid a Bed of thorns', dateKey: '2026-11-28' },
-  { year: 2026, month: 11, day: 4, title: 'Raptured in His Word 1', dateKey: '2026-11-04' },
-  { year: 2026, month: 11, day: 11, title: 'Movie Night', dateKey: '2026-11-11' },
-  { year: 2026, month: 11, day: 18, title: 'Moderators: How to tell your Christian Parents about your relationship', dateKey: '2026-11-18' },
-  { year: 2026, month: 11, day: 25, title: 'Raptured in His Word 2', dateKey: '2026-11-25' },
-  { year: 2026, month: 12, day: 7, title: 'Dear Daughter Leadership Conference', dateKey: '2026-12-07' },
-  { year: 2026, month: 12, day: 23, title: 'Christmas Carol: Jesus, our Joy!', dateKey: '2026-12-23' },
-  { year: 2026, month: 12, day: 25, title: 'Holy Ghost Special Service: Open Doors', dateKey: '2026-12-25' },
-  { year: 2026, month: 12, day: 26, title: 'Special Monthly Bible Study: Ask Dad', dateKey: '2026-12-26' },
-  { year: 2026, month: 12, day: 2, title: 'Heroes of Faith: Reverend Uma Ukpai', dateKey: '2026-12-02' },
-  { year: 2026, month: 12, day: 9, title: 'Faith-Possible', dateKey: '2026-12-09' },
-  { year: 2026, month: 12, day: 16, title: "Moderators: What to do when your parents don't accept him/her", dateKey: '2026-12-16' },
-  { year: 2026, month: 12, day: 23, title: 'Carol - Tentative', dateKey: '2026-12-23' },
+
+const JANUARY_2027_TEMPLATES = [
+  { month: 1, day: 4, endDay: 9, title: 'Fasting and Prayer', dateKeySuffix: '-01-04' },
+  { month: 1, day: 4, endDay: 30, title: 'Jesus March Pre-Prayer', dateKeySuffix: '-01-04' },
+  { month: 1, day: 27, endDay: 31, title: '10th Year Anniversary: Bring Forth', dateKeySuffix: '-01-27' },
+  { month: 1, day: 30, title: 'Jesus March Nigeria', dateKeySuffix: '-01-30' },
 ];
+
+const EVENTS_TEMPLATES = [
+  { month: 1, day: 5, endDay: 10, title: 'Fasting and Prayer', dateKeySuffix: '-01-05' },
+  { month: 1, day: 5, endDay: 31, title: 'Jesus March Pre-Prayer', dateKeySuffix: '-01-05' },
+  { month: 1, day: 29, title: '9th Year Anniversary: Bring Forth', dateKeySuffix: '-01-29' },
+  { month: 1, day: 31, title: 'Jesus March Nigeria', dateKeySuffix: '-01-31' },
+  { month: 1, day: 7, title: 'Harvest of Thanks', dateKeySuffix: '-01-07', kind: 'midweek' },
+  { month: 11, day: 9, title: 'Workers Prayer and Fasting', dateKeySuffix: '-11-09' },
+  { month: 11, day: 27, title: 'Holy Ghost Special Service: The Ever-Present Help', dateKeySuffix: '-11-27' },
+  { month: 11, day: 28, title: 'Special Monthly Bible Study: How to avoid a Bed of thorns', dateKeySuffix: '-11-28' },
+  { month: 11, day: 4, title: 'Raptured in His Word 1', dateKeySuffix: '-11-04' },
+  { month: 11, day: 11, title: 'Movie Night', dateKeySuffix: '-11-11' },
+  { month: 11, day: 18, title: 'Moderators: How to tell your Christian Parents about your relationship', dateKeySuffix: '-11-18' },
+  { month: 11, day: 25, title: 'Raptured in His Word 2', dateKeySuffix: '-11-25' },
+  { month: 12, day: 7, endDay: 11, title: 'Dear Daughter Leadership Conference', dateKeySuffix: '-12-07' },
+  { month: 12, day: 11, title: 'Christmas Carol: Jesus, our Joy!', dateKeySuffix: '-12-11' },
+  { month: 12, day: 25, title: 'Holy Ghost Special Service: Open Doors', dateKeySuffix: '-12-25' },
+  { month: 12, day: 26, title: 'Special Monthly Bible Study: Ask Dad', dateKeySuffix: '-12-26' },
+  { month: 12, day: 2, title: 'Heroes of Faith: Reverend Uma Ukpai', dateKeySuffix: '-12-02' },
+  { month: 12, day: 9, title: 'Faith-Possible', dateKeySuffix: '-12-09' },
+  { month: 12, day: 16, title: "Moderators: What to do when your parents don't accept him/her", dateKeySuffix: '-12-16' },
+];
+
+const PROMO_FLYER_NAME =
+  /happy-new-month|happy-new-week|coming-up-next-week|-\d+-days-to-go|coming-soon|2-months-to-go|this-month|gallery-alternate|january-celebration-to-bring-forth/i;
+
+const MONTH_INDEX = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+};
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function parseFlyerDateFromName(name, fallbackYear) {
+  const n = String(name).toLowerCase();
+  const m = n.match(/(\d{1,2})[-_\s](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[-_\s](\d{4})/);
+  if (m) {
+    const month = MONTH_INDEX[m[2]];
+    if (month) return `${m[3]}-${pad2(month)}-${pad2(parseInt(m[1], 10))}`;
+  }
+  const m2 = n.match(/(\d{4})[-_](\d{2})[-_](\d{2})/);
+  if (m2) return `${m2[1]}-${m2[2]}-${m2[3]}`;
+  if (fallbackYear && /december[-_\s]2026/.test(n)) return `${fallbackYear}-12-01`;
+  return null;
+}
+
+function isPromoFlyerName(name) {
+  const n = String(name).toLowerCase();
+  if (PROMO_FLYER_NAME.test(n) && !/main-flyer|main_flyer/i.test(n)) return true;
+  if (/programme-calendar|program-calendar/i.test(n)) return true;
+  return false;
+}
+
+function eventsForRunYear(year) {
+  const y = year || 2026;
+  let templates = EVENTS_TEMPLATES;
+  if (y === 2027) {
+    templates = EVENTS_TEMPLATES.filter((t) => t.month !== 1).concat(JANUARY_2027_TEMPLATES);
+  }
+  return templates.map((t) => ({
+    year: y,
+    month: t.month,
+    day: t.day,
+    endDay: t.endDay,
+    title:
+      y === 2027 && /9th Year/.test(t.title)
+        ? t.title.replace('9th Year', '10th Year')
+        : t.title,
+    dateKey: y + t.dateKeySuffix,
+    kind: t.kind,
+  }));
+}
 
 const ROOT = path.join(__dirname, '..', '..', '..');
 const IMG_ROOT = path.join(ROOT, 'images', 'ddbs-nigeria', 'programs');
@@ -95,7 +169,8 @@ function normalizeText(s) {
     .trim();
 }
 
-function scoreMatch(fileName, title) {
+function scoreMatch(fileName, title, event) {
+  if (isPromoFlyerName(fileName)) return 0;
   const f = normalizeText(fileName);
   const t = normalizeText(title);
   if (!f || !t) return 0;
@@ -104,7 +179,10 @@ function scoreMatch(fileName, title) {
   words.forEach((w) => {
     if (f.indexOf(w) >= 0) hit++;
   });
-  return hit / Math.max(words.length, 1);
+  let score = hit / Math.max(words.length, 1);
+  const parsed = parseFlyerDateFromName(fileName, event && event.year);
+  if (parsed && event && event.dateKey === parsed) score += 0.55;
+  return score;
 }
 
 async function listDriveChildren(auth, folderId) {
@@ -142,7 +220,7 @@ async function listDriveFiles(auth, folderId, depth) {
 }
 
 function eventsForMonth(month) {
-  return EVENTS.filter((e) => e.month === month && e.year === RUN_YEAR);
+  return eventsForRunYear(RUN_YEAR).filter((e) => e.month === month);
 }
 
 function monthFolderPattern(month) {
@@ -188,11 +266,20 @@ function readExistingManifest() {
       all2027: DRIVE_FOLDERS.all2027,
     },
     byDateKey: {},
+    byDateTitleKey: {},
     byTitlePattern: [],
   };
   if (!fs.existsSync(MANIFEST_PATH)) return out;
   const text = fs.readFileSync(MANIFEST_PATH, 'utf8');
-  const dk = text.match(/byDateKey:\s*\{([\s\S]*?)\n\s*\},\s*\n\s*byTitlePattern/);
+  const dk = text.match(/byDateKey:\s*\{([\s\S]*?)\n\s*\},\s*\n\s*byDateTitleKey/);
+  const dt = text.match(/byDateTitleKey:\s*\{([\s\S]*?)\n\s*\},\s*\n\s*byTitlePattern/);
+  if (dt) {
+    const reDt = /'([^']+)':\s*BASE\s*\+\s*'([^']+)'/g;
+    let m2;
+    while ((m2 = reDt.exec(dt[1]))) {
+      out.byDateTitleKey[m2[1]] = 'images/ddbs-nigeria/programs/' + m2[2];
+    }
+  }
   if (dk) {
     const re = /'(\d{4}-\d{2}-\d{2})':\s*BASE\s*\+\s*'([^']+)'/g;
     let m;
@@ -221,6 +308,18 @@ function writeManifest(manifest) {
     '    byDateKey: {\n' +
     dateLines +
     '\n    },\n' +
+    '    byDateTitleKey: ' +
+    JSON.stringify(
+      Object.keys(manifest.byDateTitleKey || {}).reduce((acc, k) => {
+        const v = manifest.byDateTitleKey[k];
+        const prefix = 'images/ddbs-nigeria/programs/';
+        acc[k] = v.indexOf(prefix) === 0 ? "BASE + '" + v.slice(prefix.length) + "'" : v;
+        return acc;
+      }, {}),
+      null,
+      2
+    ).replace(/"BASE \+ '([^']+)'"/g, "BASE + '$1'") +
+    ',\n' +
     '    byTitlePattern: ' +
     JSON.stringify(manifest.byTitlePattern || [], null, 2) +
     ',\n' +
@@ -237,32 +336,50 @@ function pathToJs(webPath) {
   return "'" + webPath + "'";
 }
 
+function fileBaseName(f) {
+  if (typeof f === 'string') return path.basename(f);
+  return f.name || '';
+}
+
 function assignFilesToEvents(files, month, outDir, commit) {
   const events = eventsForMonth(month);
   const manifest = readExistingManifest();
   const used = new Set();
+  const monthTag = `${RUN_YEAR}-${String(month).padStart(2, '0')}`;
   events.forEach((ev) => {
     let best = null;
     let bestScore = 0.35;
     files.forEach((f) => {
-      const name = typeof f === 'string' ? path.basename(f) : f.name;
-      const sc = scoreMatch(name, ev.title);
+      const name = fileBaseName(f);
+      const sc = scoreMatch(name, ev.title, ev);
       if (sc > bestScore) {
         bestScore = sc;
         best = f;
       }
     });
-    if (!best) return;
-    const srcName = typeof best === 'string' ? best : best.name;
-    const ext = path.extname(srcName) || '.png';
-    const safe = slug(srcName) + ext;
-    const rel = `${RUN_YEAR}-${String(month).padStart(2, '0')}/${safe}`;
-    const dest = path.join(outDir, rel);
+    if (!best || bestScore < 0.38) return;
+    const srcPath = typeof best === 'string' ? best : null;
+    const srcName = fileBaseName(best);
+  const ext = path.extname(srcName) || '.png';
+    const rel = `${monthTag}/${slug(srcName)}${ext}`;
+    const dest = path.join(outDir, path.basename(rel));
+    const alreadyInMonthDir =
+      srcPath &&
+      path.resolve(path.dirname(srcPath)) === path.resolve(outDir);
+    if (alreadyInMonthDir) {
+      manifest.byDateKey[ev.dateKey] = `images/ddbs-nigeria/programs/${monthTag}/${srcName}`;
+      if (commit) console.log('Mapped', ev.title, '→', monthTag + '/' + srcName);
+      else console.log('DRY', ev.title, '←', srcName, '→', monthTag + '/' + srcName);
+      used.add(srcName);
+      return;
+    }
     manifest.byDateKey[ev.dateKey] = `images/ddbs-nigeria/programs/${rel}`;
     if (commit) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      if (typeof best === 'string') {
-        fs.copyFileSync(best, dest);
+      if (srcPath) {
+        if (path.resolve(srcPath) !== path.resolve(dest)) {
+          fs.copyFileSync(srcPath, dest);
+        }
       }
       console.log('Mapped', ev.title, '→', rel);
     } else {
@@ -270,6 +387,11 @@ function assignFilesToEvents(files, month, outDir, commit) {
     }
     used.add(srcName);
   });
+  const byDate = {};
+  Object.keys(manifest.byDateKey).forEach((k) => {
+    byDate[k] = manifest.byDateKey[k];
+  });
+  manifest.byDateKey = byDate;
   return manifest;
 }
 

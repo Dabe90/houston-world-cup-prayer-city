@@ -1281,25 +1281,62 @@
   function renderProgramsPanel(month) {
     var grid = $('programs-grid');
     var filter = $('programs-month-filter');
+    var yearFilter = $('programs-year-filter');
     if (!grid || !window.DDBSNigeriaPrograms) return;
     var P = DDBSNigeriaPrograms;
+  var calendarTitle = $('programs-calendar-title');
+    if (yearFilter && !yearFilter.dataset.ready) {
+      var activeY = P.activeCalendarYear ? P.activeCalendarYear() : P.YEAR;
+      (P.CALENDAR_YEARS || [P.YEAR]).forEach(function (y) {
+        yearFilter.innerHTML +=
+          '<option value="' + y + '"' + (y === activeY ? ' selected' : '') + '>' + y + '</option>';
+      });
+      yearFilter.dataset.ready = '1';
+      yearFilter.addEventListener('change', function () {
+        var fy = parseInt(yearFilter.value, 10);
+        if (calendarTitle) {
+          calendarTitle.textContent = fy + ' ministry calendar';
+        }
+        if (filter) {
+          var keep = filter.value;
+          filter.innerHTML = '<option value="upcoming">Upcoming</option>';
+          for (var mi = 1; mi <= 12; mi++) {
+            filter.innerHTML +=
+              '<option value="' + mi + '">' + P.MONTH_NAMES[mi] + ' ' + fy + '</option>';
+          }
+          filter.value = keep;
+        }
+        renderProgramsPanel(filter && filter.value);
+      });
+    }
     if (filter && !filter.dataset.ready) {
       filter.innerHTML = '<option value="upcoming">Upcoming</option>';
+      var fy = yearFilter && yearFilter.value ? parseInt(yearFilter.value, 10) : P.YEAR;
       for (var m = 1; m <= 12; m++) {
         filter.innerHTML +=
-          '<option value="' + m + '">' + P.MONTH_NAMES[m] + ' ' + P.YEAR + '</option>';
+          '<option value="' + m + '">' + P.MONTH_NAMES[m] + ' ' + fy + '</option>';
       }
       filter.dataset.ready = '1';
       filter.addEventListener('change', function () {
         renderProgramsPanel(filter.value);
       });
     }
+    if (calendarTitle && yearFilter && yearFilter.value) {
+      calendarTitle.textContent =
+        parseInt(yearFilter.value, 10) + ' ministry calendar';
+    }
     var val = month || (filter && filter.value) || 'upcoming';
+    var calYear =
+      yearFilter && yearFilter.value
+        ? parseInt(yearFilter.value, 10)
+        : P.activeCalendarYear
+          ? P.activeCalendarYear()
+          : P.YEAR;
     var events;
     if (val === 'upcoming') {
       events = P.featuredTiles();
     } else {
-      events = P.byMonth(parseInt(val, 10)).map(function (e) {
+      events = P.byMonth(parseInt(val, 10), calYear).map(function (e) {
         return P.enrichEvent(e);
       });
     }

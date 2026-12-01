@@ -15,7 +15,7 @@
     '/js/nigeria-dashboard-report.js?v=20261114b',
     '/js/prayer-city-super-user.js?v=20261103q',
     '/js/prayer-city-routing.js?v=20260915c',
-    '/js/nigeria-dashboard.js?v=20261114b',
+    '/js/nigeria-dashboard.js?v=20261201b',
   ];
 
   var DASH_HASHES = {

@@ -702,8 +702,11 @@
 
           <div id="tab-programs" class="tab-panel hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="font-semibold text-slate-900 text-lg">2026 ministry calendar</h3>
-              <select id="programs-month-filter" class="ng-input w-auto py-2 text-sm"></select>
+              <h3 id="programs-calendar-title" class="font-semibold text-slate-900 text-lg">Ministry calendar</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="programs-year-filter" class="ng-input w-auto py-2 text-sm" aria-label="Calendar year"></select>
+                <select id="programs-month-filter" class="ng-input w-auto py-2 text-sm" aria-label="Month"></select>
+              </div>
             </div>
             <p class="text-sm text-slate-600">Mid-week Bible Study every <strong>Wednesday</strong>.</p>
             <div id="programs-grid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -858,8 +861,8 @@
   <script defer src="/js/nigeria-boot.js?v=20261114b"></script>
   <script defer src="/js/billion-countdown.js?v=20260713m"></script>
   <script defer src="/js/nigeria-units.js?v=20261114b"></script>
-  <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261130c"></script>
-  <script defer src="/js/ddbs-nigeria-programs.js?v=20261130b"></script>
+  <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261201b"></script>
+  <script defer src="/js/ddbs-nigeria-programs.js?v=20261201b"></script>
   <script defer src="/js/nigeria-gallery-manifest.js?v=20260713m"></script>
   <script defer src="/js/ddbs-nigeria-hero-billboard.js?v=20261130b"></script>
   <script defer src="/js/nigeria-landing.js?v=20261113c"></script>

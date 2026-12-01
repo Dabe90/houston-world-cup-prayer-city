@@ -1,8 +1,10 @@
 /**
- * DDBS Nigeria 2026 ministry calendar (WAT). Mid-week Bible Study is every Wednesday.
+ * DDBS Nigeria ministry calendar (WAT). Mid-week Bible Study is every Wednesday.
+ * 2027 dates mirror the annual rhythm; anniversary copy is adjusted (10th year).
  */
 (function (global) {
   var YEAR = 2026;
+  var CALENDAR_YEARS = [2026, 2027];
 
   function ev(month, day, endDay, title, kind) {
     return {
@@ -142,15 +144,64 @@
     mid(11, 25, 'Raptured in His Word 2'),
 
     // December
-    ev(12, 7, 12, 'Dear Daughter Leadership Conference'),
-    ev(12, 23, null, 'Christmas Carol: Jesus, our Joy!'),
+    ev(12, 7, 11, 'Dear Daughter Leadership Conference'),
+    ev(12, 11, null, 'Christmas Carol: Jesus, our Joy!'),
     ev(12, 25, null, 'Holy Ghost Special Service: Open Doors'),
     ev(12, 26, null, 'Special Monthly Bible Study: Ask Dad'),
     mid(12, 2, 'Heroes of Faith: Reverend Uma Ukpai'),
     mid(12, 9, 'Faith-Possible'),
     mid(12, 16, "Moderators: What to do when your parents don't accept him/her"),
-    mid(12, 23, 'Carol - Tentative'),
   ];
+
+  function cloneCalendarForYear(events, year) {
+    return events.map(function (e) {
+      var title = String(e.title || '');
+      if (year === 2027) {
+        title = title.replace(/9th Year/g, '10th Year');
+      }
+      return Object.assign({}, e, {
+        year: year,
+        title: title,
+        dateKey: year + String(e.dateKey || '').slice(4),
+      });
+    });
+  }
+
+  var EVENTS_2026 = EVENTS.slice();
+  var EVENTS_2027 = cloneCalendarForYear(EVENTS_2026, 2027);
+
+  /** January 2027 — dates taken from published main flyers (not the 2026 template). */
+  function january2027SpecialsFromFlyers() {
+    function row(day, endDay, title, kind) {
+      return {
+        year: 2027,
+        month: 1,
+        day: day,
+        endDay: endDay || null,
+        title: title,
+        kind: kind || 'special',
+        dateKey: '2027-01-' + String(day).padStart(2, '0'),
+      };
+    }
+    return [
+      row(4, 9, 'Fasting and Prayer'),
+      row(4, 30, 'Jesus March Pre-Prayer'),
+      row(27, 31, '10th Year Anniversary: Bring Forth'),
+      row(30, null, 'Jesus March Nigeria'),
+    ];
+  }
+
+  EVENTS_2027 = EVENTS_2027.filter(function (e) {
+    return !(e.year === 2027 && e.month === 1 && e.kind !== 'midweek');
+  }).concat(january2027SpecialsFromFlyers());
+
+  EVENTS = EVENTS_2026.concat(EVENTS_2027);
+
+  function activeCalendarYear() {
+    var y = parseInt(lagosTodayYmd().slice(0, 4), 10);
+    if (CALENDAR_YEARS.indexOf(y) >= 0) return y;
+    return CALENDAR_YEARS[CALENDAR_YEARS.length - 1];
+  }
 
   var MONTH_NAMES = [
     '',
@@ -233,11 +284,12 @@
     ).slice(0, max);
   }
 
-  function byMonth(month) {
+  function byMonth(month, calendarYear) {
     var today = lagosTodayYmd();
+    var y = calendarYear != null ? parseInt(calendarYear, 10) : activeCalendarYear();
     return sortEvents(
       EVENTS.filter(function (e) {
-        return e.month === month && isVisibleProgram(e, today);
+        return e.month === month && e.year === y && isVisibleProgram(e, today);
       })
     );
   }
@@ -330,6 +382,12 @@
         ? global.DDBS_NIGERIA_FLYER_MANIFEST
         : null;
     if (!M) return null;
+    if (ev && ev.dateKey && ev.title) {
+      var precise = ev.dateKey + '\u241e' + ev.title;
+      if (M.byDateTitleKey && M.byDateTitleKey[precise]) {
+        return M.byDateTitleKey[precise];
+      }
+    }
     if (M.byDateKey && ev && ev.dateKey && M.byDateKey[ev.dateKey]) {
       return M.byDateKey[ev.dateKey];
     }
@@ -420,7 +478,11 @@
 
   global.DDBSNigeriaPrograms = {
     YEAR: YEAR,
+    CALENDAR_YEARS: CALENDAR_YEARS,
+    activeCalendarYear: activeCalendarYear,
     EVENTS: EVENTS,
+    EVENTS_2026: EVENTS_2026,
+    EVENTS_2027: EVENTS_2027,
     MONTH_NAMES: MONTH_NAMES,
     PAST_GRACE_DAYS: PAST_GRACE_DAYS,
     upcoming: upcoming,
