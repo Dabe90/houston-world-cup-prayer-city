@@ -324,7 +324,28 @@
     return { key: 'default', image: THEME_IMAGES.default };
   }
 
+  function flyerFromManifest(ev) {
+    var M =
+      typeof global !== 'undefined' && global.DDBS_NIGERIA_FLYER_MANIFEST
+        ? global.DDBS_NIGERIA_FLYER_MANIFEST
+        : null;
+    if (!M) return null;
+    if (M.byDateKey && ev && ev.dateKey && M.byDateKey[ev.dateKey]) {
+      return M.byDateKey[ev.dateKey];
+    }
+    var title = String((ev && ev.title) || '');
+    if (M.byTitlePattern) {
+      for (var i = 0; i < M.byTitlePattern.length; i++) {
+        var row = M.byTitlePattern[i];
+        if (row[0].test(title)) return row[1];
+      }
+    }
+    return null;
+  }
+
   function flyerForEvent(ev) {
+    var fromManifest = flyerFromManifest(ev);
+    if (fromManifest) return fromManifest;
     var t = String(ev.title || '').toLowerCase();
     if (/recharge|leadership conference/.test(t)) {
       return 'images/ddbs-nigeria/recharge-leadership-conference-2026.png';
@@ -332,7 +353,7 @@
     if (/how much do you know|couples game/.test(t)) {
       return 'images/ddbs-nigeria/couples-game-how-much-do-you-know.png';
     }
-    if (/movie night/.test(t)) {
+    if (/movie night/.test(t) && ev && ev.month === 7) {
       return 'images/ddbs-nigeria/movie-night-july-2026.png';
     }
     if (/unstoppable generation/.test(t)) {
