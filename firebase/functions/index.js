@@ -21,6 +21,13 @@ const {
 const nigeriaVolunteer = require('./nigeriaVolunteer');
 const { runNigeriaMeetingRemindersJob } = require('./nigeriaMeetingReminders');
 const { runNigeriaPostMeetingDigestJob } = require('./nigeriaPostMeetingDigest');
+const { runNigeriaWeeklyLeaderAttendanceJob } = require('./nigeriaWeeklyLeaderAttendance');
+const {
+  runNigeriaActionRemindersJob,
+  createOnNigeriaMeetingNotesWritten,
+  createSyncMeetingActionsCallable,
+  backfillAllMeetingActions,
+} = require('./nigeriaActionReminders');
 
 const inviteSecret = defineSecret('INVITE_SECRET');
 const selfServeMailSecret = defineSecret('SELF_SERVE_MAIL_SECRET');
@@ -48,6 +55,8 @@ function resolveSignInContinueUrl(raw) {
     if (
       path === '/' ||
       path === '/index.html' ||
+      path === '/ng' ||
+      path === '/nigeria' ||
       path === '/ddbs-nig.html' ||
       path === '/volunteer-hub.html' ||
       path.startsWith('/volunteer/')
@@ -252,7 +261,7 @@ selfServeApp.post('/', async (req, res) => {
     res.status(404).json({
       error: 'not_registered',
       message:
-        'No volunteer record for this email yet. Join the Kingdom Workforce or ask an organizer to clear you, then try again with the same email.',
+        'No volunteer record for this email yet. If you served with Prayer City, email ddbs.htx@gmail.com. Nigeria workers: join the Kingdom Workforce first, then try the same email.',
     });
     return;
   }
@@ -415,9 +424,29 @@ selfServePasswordResetApp.post('/', async (req, res) => {
     }
   }
 
+  let continueUrl = String(req.body?.continueUrl || '').trim();
+  if (continueUrl) {
+    try {
+      const u = new URL(continueUrl);
+      const host = u.hostname.toLowerCase();
+      const allowed =
+        host === 'prayercityhtx.com' ||
+        host === 'www.prayercityhtx.com' ||
+        host.endsWith('.vercel.app') ||
+        host === 'localhost';
+      if (!allowed || (u.protocol !== 'https:' && host !== 'localhost')) {
+        continueUrl = '';
+      }
+    } catch (_) {
+      continueUrl = '';
+    }
+  }
+
+  const resetLanding = continueUrl || SIGNIN_CONTINUE_URL;
   const actionCodeSettings = {
-    url: SIGNIN_CONTINUE_URL,
-    handleCodeInApp: false,
+    url: resetLanding,
+    // COD (and other custom landings): open our page with ?mode=resetPassword&oobCode=…
+    handleCodeInApp: /\/cod\//i.test(resetLanding),
   };
 
   let resetLink;
@@ -1755,20 +1784,29 @@ exports.runCampaignThankYouHttp = onRequest(
 
 exports.saveNigeriaProfile = nigeriaVolunteer.saveNigeriaProfile;
 exports.setNigeriaMemberRole = nigeriaVolunteer.setNigeriaMemberRole;
+exports.getNigeriaWorkersDirectory = nigeriaVolunteer.getNigeriaWorkersDirectory;
 exports.recordNigeriaAttendance = nigeriaVolunteer.recordNigeriaAttendance;
 exports.submitNigeriaAbsenceRequest = nigeriaVolunteer.submitNigeriaAbsenceRequest;
 exports.getNigeriaDashboard = nigeriaVolunteer.getNigeriaDashboard;
+exports.getNigeriaMyMembersRosters = nigeriaVolunteer.getNigeriaMyMembersRosters;
+exports.getNigeriaUnitMemberOptions = nigeriaVolunteer.getNigeriaUnitMemberOptions;
 exports.submitNigeriaUnitReport = nigeriaVolunteer.submitNigeriaUnitReport;
 exports.shareNigeriaUnitReportDraft = nigeriaVolunteer.shareNigeriaUnitReportDraft;
 exports.contributeNigeriaUnitReportDraft = nigeriaVolunteer.contributeNigeriaUnitReportDraft;
 exports.approveNigeriaUnitReportDraft = nigeriaVolunteer.approveNigeriaUnitReportDraft;
+exports.reopenNigeriaUnitReportDraft = nigeriaVolunteer.reopenNigeriaUnitReportDraft;
 exports.getNigeriaAttendanceForReport = nigeriaVolunteer.getNigeriaAttendanceForReport;
 exports.summarizeNigeriaMeetingNotesForReport = nigeriaVolunteer.summarizeNigeriaMeetingNotesForReport;
+exports.emailNigeriaUnitReportCopy = nigeriaVolunteer.emailNigeriaUnitReportCopy;
+exports.listNigeriaUnitReports = nigeriaVolunteer.listNigeriaUnitReports;
+exports.listMyNigeriaUnitReportDrafts = nigeriaVolunteer.listMyNigeriaUnitReportDrafts;
 exports.generateNigeriaUnitVision = nigeriaVolunteer.generateNigeriaUnitVision;
 exports.saveNigeriaUnitVision = nigeriaVolunteer.saveNigeriaUnitVision;
 exports.updateNigeriaVisionProgress = nigeriaVolunteer.updateNigeriaVisionProgress;
 exports.getPrayerCityAccess = nigeriaVolunteer.getPrayerCityAccess;
 exports.submitNigeriaMemberSignup = nigeriaVolunteer.submitNigeriaMemberSignup;
+exports.submitAliveHangoutRsvp = nigeriaVolunteer.submitAliveHangoutRsvp;
+exports.getAliveHangoutRsvps = nigeriaVolunteer.getAliveHangoutRsvps;
 exports.getNigeriaMemberSignups = nigeriaVolunteer.getNigeriaMemberSignups;
 exports.submitNigeriaWorkforceSignup = nigeriaVolunteer.submitNigeriaWorkforceSignup;
 exports.getNigeriaWorkforceSignups = nigeriaVolunteer.getNigeriaWorkforceSignups;
@@ -1781,6 +1819,7 @@ exports.markNigeriaWorkforceInTraining = nigeriaVolunteer.markNigeriaWorkforceIn
  *
  * Enable: Firestore `settings/nigeria_meeting_reminders` → `{ "enabled": true }`.
  * Post-meeting digest emails: same doc → `{ "postMeetingDigestEnabled": true }`.
+ * Weekly leader attendance PDF: same doc → `{ "leaderAttendanceDigestEnabled": true }`.
  * Opt-out per volunteer: `meetingReminderOptOut: true` on `nigeria_volunteers/{uid}`.
  */
 exports.scheduledNigeriaMeetingReminders = onSchedule(
@@ -1800,6 +1839,157 @@ exports.scheduledNigeriaMeetingReminders = onSchedule(
       scriptUrl: appsScriptSelfServeMailUrl.value(),
       secret: selfServeMailSecret.value(),
     });
+    await runNigeriaActionRemindersJob(admin, {
+      scriptUrl: appsScriptSelfServeMailUrl.value(),
+      secret: selfServeMailSecret.value(),
+    });
+  }
+);
+
+/**
+ * Monday 09:00 Africa/Lagos — PDF attendance summary to each unit leader (their team only).
+ * Highlights misses and members advised to drop / on final warning.
+ * Enable: settings/nigeria_meeting_reminders.leaderAttendanceDigestEnabled = true
+ */
+exports.scheduledNigeriaWeeklyLeaderAttendance = onSchedule(
+  {
+    schedule: '0 9 * * 1',
+    timeZone: 'Africa/Lagos',
+    timeoutSeconds: 540,
+    memory: '1GiB',
+    secrets: [selfServeMailSecret, appsScriptSelfServeMailUrl],
+  },
+  async () => {
+    await runNigeriaWeeklyLeaderAttendanceJob(admin, {
+      scriptUrl: appsScriptSelfServeMailUrl.value(),
+      secret: selfServeMailSecret.value(),
+    });
+  }
+);
+
+/** Sync flat action index + assignment emails when meeting notes are saved. */
+exports.onNigeriaMeetingNotesWritten = createOnNigeriaMeetingNotesWritten([
+  selfServeMailSecret,
+  appsScriptSelfServeMailUrl,
+]);
+
+/** Client calls this after saving meeting notes (reliable even if Eventarc trigger lags). */
+exports.syncNigeriaMeetingNoteActions = createSyncMeetingActionsCallable([
+  selfServeMailSecret,
+  appsScriptSelfServeMailUrl,
+]);
+
+/**
+ * Callable (digest admins): enroll Abe / Dasolami / Elizabeth on Internal Leaders
+ * Meeting and/or enable weekly leader attendance PDF emails.
+ *
+ * data.enableLeaderAttendanceDigest — set settings flag true
+ * data.enrollInternalLeaders — add the three leaders to internal-leaders unit
+ * data.leaderAttendance — also run the weekly PDF job (optional force/dryRun)
+ */
+exports.setupNigeriaInternalLeaders = onCall(
+  {
+    cors: true,
+    timeoutSeconds: 540,
+    memory: '1GiB',
+    secrets: [selfServeMailSecret, appsScriptSelfServeMailUrl],
+  },
+  async (request) => {
+    if (!request.auth?.token?.email) {
+      throw new HttpsError('unauthenticated', 'Sign in required.');
+    }
+    const caller = normalizeEmail(request.auth.token.email);
+    if (!DIGEST_ADMIN_EMAILS.has(caller)) {
+      throw new HttpsError('permission-denied', 'Admin access required.');
+    }
+    const data = request.data || {};
+    const db = admin.firestore();
+    const out = {};
+
+    if (data.enableLeaderAttendanceDigest !== false) {
+      await db.doc('settings/nigeria_meeting_reminders').set(
+        { leaderAttendanceDigestEnabled: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+      out.leaderAttendanceDigestEnabled = true;
+    }
+
+    if (data.enrollInternalLeaders !== false) {
+      const UNIT_ID = 'internal-leaders';
+      const UNIT_LABEL = 'Internal Leaders Meeting';
+      const LEADERS = [
+        { email: 'abuxberkeley@gmail.com', name: 'Abe Damilola' },
+        { email: 'oluwadasolamiegbewunmi@gmail.com', name: 'Dasolami' },
+        { email: 'lizojenor1@gmail.com', name: 'Elizabeth Ojenor' },
+      ];
+      const results = [];
+      for (const leader of LEADERS) {
+        const email = normalizeEmail(leader.email);
+        const snap = await db.collection('nigeria_volunteers').where('email', '==', email).limit(5).get();
+        if (snap.empty) {
+          results.push({ email, ok: false, error: 'not_found' });
+          continue;
+        }
+        const doc = snap.docs[0];
+        const d = doc.data() || {};
+        let units = [];
+        if (Array.isArray(d.units) && d.units.length) {
+          units = d.units
+            .filter((u) => u && u.unitId && (u.role === 'leader' || u.role === 'member'))
+            .map((u) => ({
+              unitId: u.unitId,
+              unitLabel: u.unitLabel || u.unitId,
+              role: u.role === 'leader' ? 'leader' : 'member',
+            }));
+        } else if (d.unitId) {
+          units = [
+            {
+              unitId: d.unitId,
+              unitLabel: d.unitLabel || d.unitId,
+              role: d.role === 'leader' ? 'leader' : 'member',
+            },
+          ];
+        }
+        const existing = units.find((u) => u.unitId === UNIT_ID);
+        if (existing) {
+          existing.role = 'leader';
+          existing.unitLabel = UNIT_LABEL;
+        } else {
+          units.push({ unitId: UNIT_ID, unitLabel: UNIT_LABEL, role: 'leader' });
+        }
+        const unitIds = [...new Set(units.map((u) => u.unitId))];
+        await doc.ref.set(
+          {
+            units,
+            unitIds,
+            name: d.name || leader.name,
+            email,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+        results.push({ email, ok: true, uid: doc.id, unitIds });
+      }
+      out.enroll = results;
+    }
+
+    if (data.leaderAttendance === true) {
+      out.leaderAttendance = await runNigeriaWeeklyLeaderAttendanceJob(
+        admin,
+        {
+          scriptUrl: appsScriptSelfServeMailUrl.value(),
+          secret: selfServeMailSecret.value(),
+        },
+        {
+          force: data.force === true,
+          dryRun: data.dryRun === true,
+          summaryOnly: data.summaryOnly === true,
+          siteBase: data.siteBase,
+        }
+      );
+    }
+
+    return { ok: true, ...out };
   }
 );
 
@@ -1846,7 +2036,44 @@ exports.runNigeriaMeetingRemindersNow = onCall(
         siteBase: data.siteBase,
       }
     );
-    return { reminders: stats, postMeetingDigest: digestStats };
+    const actionStats = await runNigeriaActionRemindersJob(
+      admin,
+      {
+        scriptUrl: appsScriptSelfServeMailUrl.value(),
+        secret: selfServeMailSecret.value(),
+      },
+      {
+        force: data.force === true,
+        dryRun: data.dryRun === true,
+        siteBase: data.siteBase,
+      }
+    );
+    let leaderAttendance = null;
+    if (data.leaderAttendance === true) {
+      leaderAttendance = await runNigeriaWeeklyLeaderAttendanceJob(
+        admin,
+        {
+          scriptUrl: appsScriptSelfServeMailUrl.value(),
+          secret: selfServeMailSecret.value(),
+        },
+        {
+          force: data.force === true,
+          dryRun: data.dryRun === true,
+          siteBase: data.siteBase,
+        }
+      );
+    }
+    let backfill = null;
+    if (data.backfillActions === true) {
+      backfill = await backfillAllMeetingActions(admin);
+    }
+    return {
+      reminders: stats,
+      postMeetingDigest: digestStats,
+      actionReminders: actionStats,
+      leaderAttendance,
+      actionBackfill: backfill,
+    };
   }
 );
 

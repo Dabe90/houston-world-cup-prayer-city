@@ -334,8 +334,8 @@ function isGroupUnitId(unitId) {
 /** Workers Coordinator leaders (and superusers) may manage Group 1–6 rosters. */
 function canManageUnitRoster(profile, unitId, isSuperUser, email) {
   if (isSuperUser) return true;
+  if (canPromoteWorkersForProfile(profile, isSuperUser, email)) return true;
   if (isLeaderOfUnit(profile, unitId, false)) return true;
-  if (isGroupUnitId(unitId) && isWorkersCoordinatorLeader(profile, false, email)) return true;
   return false;
 }
 
@@ -1321,11 +1321,23 @@ const setNigeriaMemberRole = onCall(async (request) => {
   }
   const targetProfile = targetSnap.data();
   let units = normalizeProfileUnits(targetProfile);
-  const existing = units.find((u) => u.unitId === unitId);
+  const unit = getUnit(unitId);
+  const canCoord = canPromoteWorkersForProfile(callerProfile, isSuper, access.email);
+  let existing = units.find((u) => u.unitId === unitId);
   if (!existing) {
-    throw new HttpsError('failed-precondition', 'That person is not in this unit.');
+    if (action === 'remove') {
+      throw new HttpsError('failed-precondition', 'That person is not in this unit.');
+    }
+    if (!canCoord) {
+      throw new HttpsError(
+        'failed-precondition',
+        'That person is not in this unit. Coordinators can assign them from the All workers list.'
+      );
+    }
+    units.push({ unitId, unitLabel: unit.label, role: action });
+    existing = units[units.length - 1];
   }
-  if (!isSuper && existing.role === 'leader') {
+  if (!isSuper && !canCoord && existing.role === 'leader') {
     throw new HttpsError(
       'permission-denied',
       'Only a coordinator can change or remove another leader.'
@@ -1364,6 +1376,60 @@ const setNigeriaMemberRole = onCall(async (request) => {
   const result = await computeUnitRoster(db, unitId, new Date());
   return { ok: true, roster: result.roster || [] };
 });
+
+/** Workers Coordinator: searchable list of all Nigeria hub workers + assignable units. */
+const getNigeriaWorkersDirectory = onCall(
+  { timeoutSeconds: 120, memory: '512MiB' },
+  async (request) => {
+    const uid = requireAuth(request);
+    const db = admin.firestore();
+    const access = await assertNigeriaVolunteerAccess(db, uid, request.auth);
+    const callerSnap = await db.collection('nigeria_volunteers').doc(uid).get();
+    const callerProfile = callerSnap.exists ? callerSnap.data() : null;
+    const isSuper =
+      access.isSuperUser === true || (callerProfile && callerProfile.isSuperUser === true);
+    if (!canPromoteWorkersForProfile(callerProfile, isSuper, access.email)) {
+      throw new HttpsError('permission-denied', 'Workers Coordinator access required.');
+    }
+
+    const q = String(request.data?.q || '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 80);
+
+    const snap = await db.collection('nigeria_volunteers').limit(900).get();
+    let workers = snap.docs.map((doc) => {
+      const d = doc.data() || {};
+      const units = normalizeProfileUnits(d);
+      return {
+        uid: doc.id,
+        name: String(d.name || '').trim() || 'Unnamed',
+        email: String(d.email || '').trim(),
+        phone: String(d.phone || '').trim(),
+        units: units.map((u) => ({
+          unitId: u.unitId,
+          unitLabel: u.unitLabel || getUnit(u.unitId)?.label || u.unitId,
+          role: u.role === 'leader' ? 'leader' : 'member',
+        })),
+      };
+    });
+
+    if (q) {
+      workers = workers.filter((w) => {
+        const hay = (w.name + ' ' + w.email + ' ' + w.phone).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+
+    workers.sort((a, b) => a.name.localeCompare(b.name));
+    const units = NIGERIA_UNITS.filter((u) => u.id !== INTERNAL_LEADERS_UNIT_ID).map((u) => ({
+      id: u.id,
+      label: u.label,
+    }));
+
+    return { ok: true, workers, units, count: workers.length };
+  }
+);
 
 const recordNigeriaAttendance = onCall(async (request) => {
   const uid = requireAuth(request);
@@ -1813,13 +1879,14 @@ const getNigeriaDashboard = onCall(
     });
   }
 
-  // Super users / Workers Coordinators who are not on a Group still need rosters
-  // for Groups 1–6 (promote workers to unit leaders). Loaded via getNigeriaMyMembersRosters.
+  // Coordinators need every unit listed (including empty Group 5/6) for roster management.
   const canPromoteWorkers = canPromoteWorkersForProfile(profile, isSuperUser, access.email);
   if (canPromoteWorkers) {
     const seen = new Set(unitContexts.map((c) => c.unitId));
-    const groupUnits = NIGERIA_UNITS.filter((u) => /^group[1-6]$/.test(u.id) && !seen.has(u.id));
-    for (const unit of groupUnits) {
+    const extraUnits = NIGERIA_UNITS.filter(
+      (u) => !seen.has(u.id) && u.id !== INTERNAL_LEADERS_UNIT_ID
+    );
+    for (const unit of extraUnits) {
       const nextMeeting = getNextMeeting(unit, now);
       unitContexts.push({
         unitId: unit.id,
@@ -1942,7 +2009,7 @@ const getNigeriaMyMembersRosters = onCall(
       if (m.role === 'leader' || isSuperUser || canPromoteWorkers) unitIds.add(m.unitId);
     });
     if (canPromoteWorkers) {
-      NIGERIA_UNITS.filter((u) => /^group[1-6]$/.test(u.id)).forEach((u) => unitIds.add(u.id));
+      NIGERIA_UNITS.filter((u) => u.id !== INTERNAL_LEADERS_UNIT_ID).forEach((u) => unitIds.add(u.id));
     }
 
     const requested = Array.isArray(request.data?.unitIds)
@@ -4138,6 +4205,7 @@ const listNigeriaUnitReports = onCall(async (request) => {
 module.exports = {
   saveNigeriaProfile,
   setNigeriaMemberRole,
+  getNigeriaWorkersDirectory,
   recordNigeriaAttendance,
   submitNigeriaAbsenceRequest,
   getNigeriaDashboard,
