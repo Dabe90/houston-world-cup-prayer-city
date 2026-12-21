@@ -405,10 +405,16 @@
     } catch (e) {}
   }
 
+  function unitContextShowsMeetings(c) {
+    if (!c || c.browseOnly || c.rosterOnly) return false;
+    return !(window.NigeriaUnits && NigeriaUnits.isRosterOnlyUnit(c.unitId));
+  }
+
   function renderUnitOptions() {
     var wrap = $('onboard-units');
     if (!wrap || !window.NigeriaUnits) return;
-    wrap.innerHTML = window.NigeriaUnits.NIGERIA_UNITS.map(function (u) {
+    var pickList = NigeriaUnits.enlistableUnits ? NigeriaUnits.enlistableUnits() : NigeriaUnits.NIGERIA_UNITS;
+    wrap.innerHTML = pickList.map(function (u) {
       return (
         '<div class="unit-row flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/50" data-unit="' +
         u.id +
@@ -538,12 +544,14 @@
   function buildUnitContextsFromProfile(profile, isSuperUser) {
     return normalizeProfileUnits(profile).map(function (m) {
       var unit = window.NigeriaUnits.getUnit(m.unitId);
-      var nextMeeting = unit ? window.NigeriaUnits.getNextMeeting(unit) : null;
+      var nextMeeting =
+        unit && !unit.rosterOnly ? window.NigeriaUnits.getNextMeeting(unit) : null;
       var extras = meetingContextExtras(unit, nextMeeting, isSuperUser, m.role);
       return {
         unitId: m.unitId,
         unitLabel: m.unitLabel,
         role: m.role,
+        rosterOnly: !!(unit && unit.rosterOnly),
         unit: unit,
         nextMeeting: nextMeeting
           ? {
@@ -2903,7 +2911,7 @@
     if (warnWrap) {
       var warnings = (data.unitContexts || [])
         .filter(function (c) {
-          return !c.browseOnly;
+          return unitContextShowsMeetings(c);
         })
         .map(function (c) {
           var w = c.attendanceStats && c.attendanceStats.missWarning;
@@ -2948,9 +2956,7 @@
 
     var meetings = $('home-meetings-list');
     if (meetings) {
-      var ctx = (data.unitContexts || []).filter(function (c) {
-        return !c.browseOnly;
-      });
+      var ctx = (data.unitContexts || []).filter(unitContextShowsMeetings);
       meetings.innerHTML = ctx.length
         ? ctx
             .map(function (c) {
@@ -3656,9 +3662,7 @@
     var wrap = $('units-cards');
     if (!wrap) return;
     if (window.DDBSNigeriaMeetingNotes) DDBSNigeriaMeetingNotes.detachAll();
-    var ctx = (data.unitContexts || []).filter(function (c) {
-      return !c.browseOnly;
-    });
+    var ctx = (data.unitContexts || []).filter(unitContextShowsMeetings);
     var multi = ctx.length > 1;
     var notesHtml = window.DDBSNigeriaMeetingNotes
       ? DDBSNigeriaMeetingNotes.mountHtml
@@ -3666,7 +3670,8 @@
           return '';
         };
     var profileName = data.profile && data.profile.name;
-    wrap.innerHTML = ctx
+    wrap.innerHTML = ctx.length
+      ? ctx
       .map(function (c, idx) {
         var sched = unitScheduleLabel(c);
         var open = c.checkInOpen;
@@ -3762,7 +3767,8 @@
           '</div>'
         );
       })
-      .join('');
+      .join('')
+      : '<p class="text-sm text-slate-500 py-4">Weekly ministry units show here. <strong>Families</strong> and <strong>quality roles</strong> are roster-only — coordinators assign them in <button type="button" class="text-brand font-semibold underline btn-goto-my-members">My members</button>.</p>';
 
     wrap.querySelectorAll('.btn-unit-checkin').forEach(function (btn) {
       if (btn.getAttribute('data-checked-in') === '1') return;

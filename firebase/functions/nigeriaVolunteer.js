@@ -141,6 +141,10 @@ const NIGERIA_UNITS = [
   { id: 'group4', label: 'Group 4', day: 4, start: '20:30', end: '20:45' },
   { id: 'group5', label: 'Group 5', day: 1, start: '21:00', end: '21:15' },
   { id: 'group6', label: 'Group 6', day: 1, start: '21:00', end: '21:15' },
+  { id: 'family-favour', label: 'Favour Family', rosterOnly: true },
+  { id: 'family-mercy', label: 'Mercy Family', rosterOnly: true },
+  { id: 'global-quality-manager', label: 'Global Quality Manager', rosterOnly: true },
+  { id: 'quality-product-manager', label: 'Quality Product Manager', rosterOnly: true },
   { id: 'workers-coordinator', label: 'Workers Coordinator', day: 3, start: '21:00', end: '21:30' },
   { id: 'internal-leaders', label: 'Internal Leaders Meeting', day: 0, start: '21:30', end: '22:30' },
 ];
@@ -408,6 +412,7 @@ function meetingKey(unitId, dateYmd) {
 }
 
 function getNextMeeting(unit, fromDate = new Date()) {
+  if (!unit || unit.rosterOnly || unit.day == null || unit.start == null) return null;
   for (let i = 0; i < 14; i++) {
     const d = new Date(fromDate.getTime() + i * 86400000);
     if (lagosWeekday(d) !== unit.day) continue;
@@ -1426,6 +1431,12 @@ const getNigeriaWorkersDirectory = onCall(
       id: u.id,
       label: u.label,
     }));
+    units.sort((a, b) => {
+      const af = a.id.startsWith('family-');
+      const bf = b.id.startsWith('family-');
+      if (af !== bf) return af ? -1 : 1;
+      return String(a.label).localeCompare(String(b.label));
+    });
 
     return { ok: true, workers, units, count: workers.length };
   }
@@ -1745,6 +1756,59 @@ const getNigeriaDashboard = onCall(
         isLeaderView: isUnitLeader,
         teamRoster: isUnitLeader ? [] : null,
         rosterDeferred: false,
+      });
+      continue;
+    }
+
+    if (unit.rosterOnly) {
+      const isUnitLeader = membership.role === 'leader' || isSuperUser;
+      let teamRoster = null;
+      let rosterDeferred = false;
+      if (isUnitLeader && isSuperUser) {
+        rosterDeferred = true;
+      } else if (isUnitLeader) {
+        try {
+          const result = await computeUnitRoster(db, membership.unitId, now);
+          teamRoster = Array.isArray(result) ? result : (result && result.roster) || [];
+        } catch (rosterErr) {
+          console.warn(
+            '[getNigeriaDashboard] roster',
+            membership.unitId,
+            rosterErr && rosterErr.message
+          );
+          teamRoster = [];
+        }
+      }
+      unitContexts.push({
+        unitId: membership.unitId,
+        unitLabel: membership.unitLabel,
+        role: membership.role,
+        rosterOnly: true,
+        unit: {
+          id: unit.id,
+          label: unit.label,
+          day: '',
+          start: '',
+          end: '',
+        },
+        nextMeeting: null,
+        checkInOpen: false,
+        alreadyCheckedIn: false,
+        attendanceStats: null,
+        latestReport: null,
+        unitVision: null,
+        lastMeetingDigest: null,
+        absenceQuotas: null,
+        absenceRequest: null,
+        absenceTargetMeeting: null,
+        canRequestPlanned: false,
+        canRequestEmergency: false,
+        canSubmitReport: false,
+        canEditVision: false,
+        isLeaderView: isUnitLeader,
+        teamRoster,
+        rosterDeferred,
+        meetingAttendance: null,
       });
       continue;
     }

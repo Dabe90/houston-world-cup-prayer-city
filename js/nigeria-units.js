@@ -161,6 +161,49 @@
       start: '21:00',
       end: '21:15',
     },
+    /* Twelve Families — pastoral homes (12 planned). Rollout starts with Favour & Mercy. */
+    {
+      id: 'family-favour',
+      label: 'Favour Family',
+      summary:
+        'Pastoral family — care, accountability, and community. Coordinators assign every member to one of twelve families.',
+      icon: 'fa-house-chimney-user',
+      gradient: 'from-amber-400 to-orange-600',
+      rosterOnly: true,
+      enlistHidden: true,
+      scheduleHint: 'Twelve Families · roster only',
+    },
+    {
+      id: 'family-mercy',
+      label: 'Mercy Family',
+      summary:
+        'Pastoral family — care, accountability, and community. Coordinators assign every member to one of twelve families.',
+      icon: 'fa-house-chimney-user',
+      gradient: 'from-sky-400 to-blue-600',
+      rosterOnly: true,
+      enlistHidden: true,
+      scheduleHint: 'Twelve Families · roster only',
+    },
+    {
+      id: 'global-quality-manager',
+      label: 'Global Quality Manager',
+      summary: 'Quality leadership across Dear Daughter Nigeria — standards, excellence, and cross-unit quality oversight.',
+      icon: 'fa-award',
+      gradient: 'from-emerald-600 to-teal-800',
+      rosterOnly: true,
+      enlistHidden: true,
+      scheduleHint: 'Leadership role · coordinator assigns',
+    },
+    {
+      id: 'quality-product-manager',
+      label: 'Quality Product Manager',
+      summary: 'Owns programme and product quality — how we deliver Bible study, events, and member experience with excellence.',
+      icon: 'fa-gem',
+      gradient: 'from-violet-600 to-purple-800',
+      rosterOnly: true,
+      enlistHidden: true,
+      scheduleHint: 'Leadership role · coordinator assigns',
+    },
     {
       id: 'workers-coordinator',
       label: 'Workers Coordinator',
@@ -186,7 +229,14 @@
     },
   ];
 
-  var WORKFORCE_ENLIST_EXCLUDE = { 'workers-coordinator': true, 'internal-leaders': true };
+  var WORKFORCE_ENLIST_EXCLUDE = {
+    'workers-coordinator': true,
+    'internal-leaders': true,
+    'family-favour': true,
+    'family-mercy': true,
+    'global-quality-manager': true,
+    'quality-product-manager': true,
+  };
 
   var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -320,6 +370,9 @@
   }
 
   function meetingScheduleLabel(unit) {
+    if (!unit || unit.rosterOnly || unit.day == null || unit.start == null) {
+      return (unit && unit.scheduleHint) || 'Roster only';
+    }
     return (
       DAY_NAMES[unit.day] +
       ' · ' +
@@ -328,6 +381,11 @@
       formatTime12(unit.end) +
       ' WAT'
     );
+  }
+
+  function isRosterOnlyUnit(unitId) {
+    var u = getUnit(unitId);
+    return !!(u && u.rosterOnly);
   }
 
   /**
@@ -341,6 +399,7 @@
    * Get meeting window { start, end, dateYmd, key } for unit on or after fromDate.
    */
   function getNextMeeting(unit, fromDate) {
+    if (!unit || unit.rosterOnly || unit.day == null || unit.start == null) return null;
     fromDate = fromDate || new Date();
     var now = fromDate;
     for (var i = 0; i < 14; i++) {
@@ -492,6 +551,7 @@
     HUB_POLICY_START_YMD: HUB_POLICY_START_YMD,
     ATTENDANCE_MISS_START_YMD: ATTENDANCE_MISS_START_YMD,
     getUnit: getUnit,
+    isRosterOnlyUnit: isRosterOnlyUnit,
     membershipsFromProfile: membershipsFromProfile,
     mergeUnitContexts: mergeUnitContexts,
     meetingScheduleLabel: meetingScheduleLabel,
