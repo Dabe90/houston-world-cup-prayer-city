@@ -9,6 +9,8 @@
   var activeTab = 'home';
   var PREVIEW_PROFILE_KEY = 'ddbsNigeriaPreviewProfile';
   var AUTH_PANEL_OPEN_KEY = 'ngAuthPanelOpen';
+  /** False until Firebase finishes restoring persisted sign-in (avoids “Sign in” flash). */
+  var authStateKnown = false;
   // Always land email links on the Nigeria hub (not the US root). A wrong
   // continue URL + geo-redirect used to strip ?oobCode= and break sign-in.
   var EMAIL_LINK_CONTINUE_URL = 'https://prayercityhtx.com/ng-hub';
@@ -112,6 +114,52 @@
           ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
           : 'border-sky-200 bg-sky-50 text-sky-900');
     show(el);
+  }
+
+  function likelyRestoringSession() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf('firebase:authUser:') === 0) {
+          var value = localStorage.getItem(key);
+          if (value && value !== 'null' && value.length > 20) return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function setAuthNavChrome(user) {
+    var signInBtns = document.querySelectorAll('[data-ng-scroll-auth]');
+    if (user) {
+      if ($('btn-signout')) $('btn-signout').classList.remove('hidden');
+      signInBtns.forEach(function (btn) {
+        btn.classList.add('hidden');
+      });
+    } else {
+      hide($('btn-signout'));
+      signInBtns.forEach(function (btn) {
+        btn.classList.remove('hidden');
+      });
+    }
+  }
+
+  function showAuthRestoring(message) {
+    if (!likelyRestoringSession()) return;
+    document.documentElement.classList.add('ddbs-hub-boot-dash');
+    var boot = $('hub-boot-loading');
+    if (boot) {
+      var lines = boot.querySelectorAll('p');
+      if (lines[0]) lines[0].textContent = message || 'Restoring your session…';
+      show(boot);
+    }
+    hide($('auth-panel'));
+  }
+
+  function markAuthStateKnown() {
+    if (authStateKnown) return;
+    authStateKnown = true;
+    handleAuthUser(auth.currentUser);
   }
 
   function markAuthPanelOpen() {
@@ -4292,6 +4340,8 @@
         window.localStorage.removeItem('emailForSignIn');
         window.history.replaceState({}, document.title, window.location.pathname);
         setAuthPanelStatus('Signed in — loading your hub…', 'success');
+        authStateKnown = true;
+        handleAuthUser(auth.currentUser);
         return true;
       })
       .catch(function (e) {
@@ -4307,6 +4357,15 @@
 
   function handleAuthUser(user) {
     hide($('auth-checking'));
+    if (!authStateKnown) {
+      if (user) {
+        authStateKnown = true;
+      } else {
+        showAuthRestoring();
+        return;
+      }
+    }
+    setAuthNavChrome(user);
     var forceLanding = /[?&]landing=1(?:&|$)/.test(window.location.search || '');
     if (user && forceLanding) {
       if ($('btn-signout')) $('btn-signout').classList.remove('hidden');
@@ -4473,14 +4532,14 @@
     if ($('ng-workforce-form')) {
       $('ng-workforce-form').addEventListener('submit', submitWorkforceSignup);
     }
+    auth.onAuthStateChanged(handleAuthUser);
+    var ready = auth.authStateReady ? auth.authStateReady() : Promise.resolve();
+    var timed = new Promise(function (resolve) {
+      setTimeout(resolve, 10000);
+    });
+    Promise.race([ready, timed]).then(markAuthStateKnown);
     completeEmailLinkIfNeeded().finally(function () {
-      var ready = auth.authStateReady ? auth.authStateReady() : Promise.resolve();
-      var timed = new Promise(function (resolve) {
-        setTimeout(resolve, 8000);
-      });
-      Promise.race([ready, timed]).finally(function () {
-        auth.onAuthStateChanged(handleAuthUser);
-      });
+      if (authStateKnown) handleAuthUser(auth.currentUser);
     });
   }
 
@@ -4528,6 +4587,8 @@
       .signInWithEmailAndPassword(email, pw)
       .then(function () {
         setAuthPanelStatus('Signed in — loading your hub…', 'success');
+        authStateKnown = true;
+        handleAuthUser(auth.currentUser);
       })
       .catch(function (e) {
         setAuthPanelStatus(friendlyPasswordSignInError(e), 'error');
