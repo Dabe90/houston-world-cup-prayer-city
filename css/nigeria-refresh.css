@@ -998,3 +998,34 @@ body { background: #fbf6ee !important; }
 .grc-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fbf6ee; color: var(--rose-deep); font-weight: 800; font-size: .92rem; text-decoration: none; }
 .grc-links a:first-child { background: var(--rose); border-color: var(--rose); color: #fff; }
 @media (max-width: 760px) { .grc-body { grid-template-columns: 1fr; } .grc-links a { flex: 1 1 100%; justify-content: center; } }
+
+/* =====================================================================
+   v17 — use the whole screen on desktop
+   ===================================================================== */
+/* Wider page on big screens: dashboard up to 1480px, public pages up to 1340px */
+@media (min-width: 1280px) {
+  :root { --page: 84rem; }
+  #dash-shell { max-width: 92.5rem !important; }
+  #site-top-nav.ng-nav { max-width: 92.5rem; }
+}
+/* My members: one full-width column. The family-leader guide sits under the list instead of taking a side column */
+@media (min-width: 1280px) {
+  .my-members-shell, .my-members-shell:not(:has(.family-leader-guide-column:not(.hidden))) { display: block !important; }
+  .family-leader-guide-column:not(.hidden) { display: block !important; margin-top: 16px; }
+  #family-leader-guide-mobile { display: none !important; }
+}
+/* People lists become a grid of cards that fills the width */
+.team-roster > .space-y-2, #new-members-list, #kingdom-workforce-list, #all-reports-list {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start;
+}
+.team-roster > .space-y-2 > *, #new-members-list > *, #kingdom-workforce-list > *, #all-reports-list > * { margin: 0 !important; height: 100%; }
+#new-members-list > p, #kingdom-workforce-list > p, #all-reports-list > p { grid-column: 1 / -1; }
+/* Each team's roster is its own wide card; teams stack */
+#my-members-list > details, #my-members-list > div > details { border-radius: 22px !important; }
+#tab-my-members .ng-surface { padding: 20px 22px !important; }
+.family-guide-link { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: 999px; background: var(--rose); color: #fff !important; font-weight: 800; font-size: .88rem; text-decoration: none; }
+.family-leader-guide { border-radius: 22px !important; }
+.family-leader-guide .uppercase { text-transform: none; letter-spacing: 0; font-size: .85rem !important; color: var(--rose-deep) !important; }
+.family-leader-guide [class*="bg-teal-100"] { background: var(--rose-soft) !important; color: var(--rose) !important; }
+.family-leader-guide [class*="border-teal"] { border-color: var(--line) !important; }
+.family-guide-link-quiet { background: #fbf6ee !important; color: var(--rose-deep) !important; border: 1.5px solid var(--line); }

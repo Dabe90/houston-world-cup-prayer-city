@@ -3260,32 +3260,49 @@
   function familyLeaderResponsibilitiesAside(c) {
     if (!isFamilyLeaderContext(c)) return '';
     var label = escapeHtml(c.unitLabel || 'your family');
+    var familyShort = String(c.unitLabel || 'Family').replace(/\s*Family\s*$/i, '').replace(/\s+/g, '') || 'Family';
+    var size = Array.isArray(c.teamRoster) ? c.teamRoster.length : 0;
+    var familyLevel = size >= 1000 ? 1000 : size >= 100 ? 100 : size >= 50 ? 50 : 10;
     return (
       '<aside class="family-leader-guide rounded-2xl border border-teal-200 bg-gradient-to-b from-teal-50/90 via-white to-white p-5 text-sm text-slate-700 shadow-sm xl:sticky xl:top-4">' +
       '<p class="text-[10px] font-bold uppercase tracking-wide text-teal-800 mb-1"><i class="fas fa-heart mr-1"></i>Why you lead</p>' +
       '<h5 class="text-base font-bold text-slate-900 leading-snug mb-2">Your role as ' +
       label +
       ' leader</h5>' +
-      '<p class="text-xs text-slate-600 mb-3 leading-relaxed">You are a pastoral home within Dear Daughter — not just a list on the hub.</p>' +
+      '<p class="text-xs text-slate-600 mb-3 leading-relaxed">You are a pastoral home within Dear Daughter — not just a list on the hub. Families grow 10 → 50 → 100 → 1000.</p>' +
       '<ol class="space-y-2.5 text-xs leading-relaxed list-none m-0 p-0">' +
       '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">1</span>' +
-      '<span><strong class="text-slate-900">Know your family.</strong> Check on members regularly. Learn their names, stories, and needs.</span></li>' +
+      '<span><strong class="text-slate-900">Create your family WhatsApp group.</strong> Name it ddbs_' + escapeHtml(familyShort) + '_' + familyLevel + ' and rename it at each level: 10, 50, 100, 1000.</span></li>' +
       '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">2</span>' +
-      '<span><strong class="text-slate-900">Link to DDBS leadership.</strong> Be the bridge between your family and Dear Daughter coordinators and leaders.</span></li>' +
+      '<span><strong class="text-slate-900">Recruit for your family.</strong> Bring people in from DDBS social media: Instagram, TikTok, Telegram, WhatsApp channels and Bible study.</span></li>' +
       '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">3</span>' +
-      '<span><strong class="text-slate-900">Quarterly in-person meetings.</strong> Organize a face-to-face gathering with your family at least every quarter.</span></li>' +
+      '<span><strong class="text-slate-900">Welcome every new member.</strong> A welcome message, a short introduction to Dear Daughter, a call in the first week, and help signing in.</span></li>' +
       '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">4</span>' +
-      '<span><strong class="text-slate-900">Mobilize for programs.</strong> Rally your family for DDBS programs, fasts, outreaches, and hub activities.</span></li>' +
+      '<span><strong class="text-slate-900">Know your family.</strong> Check on members regularly. Learn their names, stories, and needs.</span></li>' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">5</span>' +
+      '<span><strong class="text-slate-900">Link to DDBS leadership.</strong> Be the bridge between your family and Dear Daughter coordinators and leaders.</span></li>' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">6</span>' +
+      '<span><strong class="text-slate-900">Quarterly in-person meetings.</strong> Organize a face-to-face gathering with your family at least every quarter.</span></li>' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">7</span>' +
+      '<span><strong class="text-slate-900">Mobilize for the main activities.</strong> Rally your family for Bible study, programs, fasts, outreaches, and hub activities.</span></li>' +
       '</ol>' +
-      '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> on the left to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
+      '<p class="mt-3 flex flex-wrap gap-2"><a href="/docs/ddbs-families-guide.pdf" target="_blank" rel="noopener" class="family-guide-link"><i class="fas fa-file-pdf" aria-hidden="true"></i> Read the full families guide (PDF)</a><a href="/images/ddbs-nigeria/roles/ddbs-families.png" target="_blank" rel="noopener" download class="family-guide-link family-guide-link-quiet"><i class="fas fa-image" aria-hidden="true"></i> Families card</a></p>' +
+      '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> in your family card above to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
       '</aside>'
     );
   }
 
+  /** True only when this person is actually assigned as the family's leader
+   *  (not a coordinator browsing every family, and not a member). */
+  function isAssignedFamilyLeader(c) {
+    if (!c || c.browseOnly || !window.NigeriaUnits || !NigeriaUnits.isFamilyUnitId(c.unitId)) return false;
+    return c.role === 'leader';
+  }
+
   function primaryFamilyLeaderContext(data) {
-    var leaders = leaderUnitContexts(data || dashboardData || {});
-    for (var i = 0; i < leaders.length; i++) {
-      if (isFamilyLeaderContext(leaders[i])) return leaders[i];
+    var all = (data || dashboardData || {}).unitContexts || [];
+    for (var i = 0; i < all.length; i++) {
+      if (isAssignedFamilyLeader(all[i])) return all[i];
     }
     return null;
   }
