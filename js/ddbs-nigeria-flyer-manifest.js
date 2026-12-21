@@ -2,6 +2,7 @@
  * Program flyer images (synced from Google Drive — see uploadNigeriaProgramFlyersFromDrive.js).
  * November 2026: folder 1SPfR2AyckR9iqGD6DRLCBq4JYiu1b2p-
  * December 2026: folder 1T15uZ5fz7rqYhzbPsLRDiYUWVnxPp_05
+ * All 2027 months: folder 1dE4P5FLVzAd9noFclZPsd7yJ9hw3E89C
  */
 (function (global) {
   var BASE = 'images/ddbs-nigeria/programs/';

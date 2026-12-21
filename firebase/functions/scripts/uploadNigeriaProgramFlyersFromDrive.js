@@ -261,11 +261,38 @@ function monthFolderPattern(month) {
   return new RegExp('(^|/)' + mm + '[_\\-]?' + name + '|' + name + '\\s*' + RUN_YEAR, 'i');
 }
 
+/** Name of the 2027 flyer folder on Drive (sits beside the 2026 folders). Found by name, so a new folder is picked up automatically. */
+const FLYER_FOLDER_NAMES = { '2027': /ddbs\s*2027\s*flyers?/i, all2027: /ddbs\s*2027\s*flyers?/i };
+
+async function findFolderByName(auth, pattern) {
+  const client = await auth.getClient();
+  const q = "mimeType='" + FOLDER_MIME + "' and name contains '2027' and trashed=false";
+  const url =
+    `${DRIVE_API}/files?q=${encodeURIComponent(q)}` +
+    '&fields=files(id,name,modifiedTime)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&corpora=allDrives&orderBy=modifiedTime desc';
+  const res = await client.request({ url });
+  const hit = (res.data.files || []).find((f) => pattern.test(f.name));
+  return hit || null;
+}
+
 async function resolveDriveRoot(auth, args) {
   const key = String(args.folder || '');
-  const rootId = DRIVE_FOLDERS[key];
+  let rootId = args['folder-id'] ? String(args['folder-id']) : DRIVE_FOLDERS[key];
   if (!rootId) return null;
   if (key !== '2027' && key !== 'all2027') return rootId;
+  if (!args['folder-id'] && FLYER_FOLDER_NAMES[key]) {
+    try {
+      const named = await findFolderByName(auth, FLYER_FOLDER_NAMES[key]);
+      if (named) {
+        console.log('Using Drive folder "' + named.name + '" (' + named.id + ')');
+        rootId = named.id;
+      } else {
+        console.log('No folder named "ddbs 2027 flyer" shared with the service account yet; using the saved 2027 folder.');
+      }
+    } catch (e) {
+      console.warn('Folder lookup by name failed, using the saved 2027 folder:', e.message || e);
+    }
+  }
   const month = parseInt(args.month, 10);
   if (!month) return rootId;
   const children = await listDriveChildren(auth, rootId);
