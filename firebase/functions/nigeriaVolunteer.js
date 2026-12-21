@@ -144,7 +144,7 @@ const NIGERIA_UNITS = [
   { id: 'family-favour', label: 'Favour Family', rosterOnly: true },
   { id: 'family-mercy', label: 'Mercy Family', rosterOnly: true },
   { id: 'global-quality-manager', label: 'Global Quality Manager', rosterOnly: true },
-  { id: 'quality-product-manager', label: 'Quality Product Manager', rosterOnly: true },
+  { id: 'quality-product-manager', label: 'Global Product Manager', rosterOnly: true },
   { id: 'workers-coordinator', label: 'Workers Coordinator', day: 3, start: '21:00', end: '21:30' },
   { id: 'internal-leaders', label: 'Internal Leaders Meeting', day: 0, start: '21:30', end: '22:30' },
 ];

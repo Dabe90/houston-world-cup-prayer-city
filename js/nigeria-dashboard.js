@@ -2908,6 +2908,48 @@
     );
   }
 
+  function globalRoleCardsHtml(data) {
+    if (!window.NigeriaUnits || !NigeriaUnits.getUnit) return '';
+    var seen = {};
+    return (data.unitContexts || [])
+      .map(function (c) {
+        var u = NigeriaUnits.getUnit(c.unitId);
+        var g = u && u.roleGuide;
+        if (!g || seen[c.unitId]) return '';
+        seen[c.unitId] = true;
+        var duties = (g.duties || []).map(function (d, i) {
+          return '<li><span>' + (i + 1) + '</span>' + escapeHtml(d) + '</li>';
+        }).join('');
+        var steps = (g.steps || []).map(function (st) {
+          return '<li><small>' + escapeHtml(st[0]) + '</small><b>' + escapeHtml(st[1]) + '</b></li>';
+        }).join('');
+        return (
+          '<section class="global-role-card" data-role="' + escapeHtml(c.unitId) + '">' +
+          '<div class="grc-head"><p class="grc-kicker">Your global role · ' + escapeHtml(g.focus || '') + '</p>' +
+          '<h3>' + escapeHtml(u.label) + '</h3>' +
+          '<p class="grc-purpose">' + escapeHtml(g.purpose || u.summary || '') + '</p></div>' +
+          '<div class="grc-body"><div><h4>What you do</h4><ol class="grc-duties">' + duties + '</ol></div>' +
+          (steps ? '<div><h4>' + (c.unitId === 'global-quality-manager' ? 'For every major program' : 'The DDBS standard') + '</h4><ul class="grc-steps">' + steps + '</ul></div>' : '') +
+          '</div><div class="grc-links">' +
+          (g.docUrl ? '<a href="' + escapeHtml(g.docUrl) + '" target="_blank" rel="noopener"><i class="fas fa-file-pdf" aria-hidden="true"></i> Full role guide (PDF)</a>' : '') +
+          (g.cardUrl ? '<a href="' + escapeHtml(g.cardUrl) + '" target="_blank" rel="noopener" download><i class="fas fa-image" aria-hidden="true"></i> Role card</a>' : '') +
+          (g.extraCardUrl ? '<a href="' + escapeHtml(g.extraCardUrl) + '" target="_blank" rel="noopener" download><i class="fas fa-image" aria-hidden="true"></i> ' + escapeHtml(g.extraCardLabel || 'Card') + '</a>' : '') +
+          '</div></section>'
+        );
+      })
+      .join('');
+  }
+
+  function renderGlobalRoles(data) {
+    var html = globalRoleCardsHtml(data);
+    ['home-global-roles', 'units-global-roles'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.innerHTML = html;
+      el.classList.toggle('hidden', !html);
+    });
+  }
+
   function renderHomeTab(data) {
     var warnWrap = $('home-attendance-warnings');
     if (warnWrap) {
@@ -4576,6 +4618,7 @@
     renderSidebar(data);
     renderHomeTab(data);
     renderUnitsTab(data);
+    try { renderGlobalRoles(data); } catch (e) {}
     renderReportsTab(data);
     renderProgramsPanel('upcoming');
     updateMyMembersTabVisibility(data);

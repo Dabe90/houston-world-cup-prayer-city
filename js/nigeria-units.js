@@ -187,7 +187,31 @@
     {
       id: 'global-quality-manager',
       label: 'Global Quality Manager',
-      summary: 'Quality leadership across Dear Daughter Nigeria — standards, excellence, and cross-unit quality oversight.',
+      summary: 'Makes sure every major DDBS program is fully ready before it happens, by walking through it with the organising unit.',
+      roleGuide: {
+        holder: 'Ozi',
+        focus: 'Readiness',
+        purpose: 'Make sure every major DDBS program is fully ready before it happens, by walking through it with the organising unit.',
+        duties: [
+          'Keep the year\u2019s list of major programs and who leads each one',
+          'Confirm the flyer and marketing check 60 days before, then lead the walkthrough 14 days before',
+          'Record the result: Ready, Ready with actions, or Not ready',
+          'Track every action to done and run a final check 2 days before',
+          'Hold a review within 7 days after, and report to leadership monthly'
+        ],
+        steps: [
+          ['60 days before', 'Flyer and marketing check'],
+          ['30 days before', 'Kick-off'],
+          ['14 days before', 'Walkthrough'],
+          ['7 days before', 'Actions closed'],
+          ['2 days before', 'Final check'],
+          ['Within 7 days after', 'Review']
+        ],
+        docUrl: '/docs/ddbs-global-roles.pdf',
+        cardUrl: '/images/ddbs-nigeria/roles/global-quality-manager.png',
+        extraCardUrl: '/images/ddbs-nigeria/roles/program-walkthrough-timeline.png',
+        extraCardLabel: 'Walkthrough timeline card'
+      },
       icon: 'fa-award',
       gradient: 'from-emerald-600 to-teal-800',
       rosterOnly: true,
@@ -196,8 +220,32 @@
     },
     {
       id: 'quality-product-manager',
-      label: 'Quality Product Manager',
-      summary: 'Owns programme and product quality — how we deliver Bible study, events, and member experience with excellence.',
+      label: 'Global Product Manager',
+      summary: 'Makes sure everything DDBS creates is of high standard and works for members in any country.',
+      roleGuide: {
+        holder: 'Oyewunmi',
+        focus: 'Standard',
+        purpose: 'Make sure everything DDBS creates is of high standard, consistent, and usable by members in any country.',
+        duties: [
+          'Keep the DDBS standard up to date and easy for every unit to find',
+          'Approve every program flyer and marketing plan 60 days before it runs',
+          'Check global fit: time zones written out, plain English, links that open anywhere',
+          'Keep shared templates so units start from something already right',
+          'Fix the top issues members report, and report to leadership monthly'
+        ],
+        steps: [
+          ['60 days before', 'Flyer and marketing plan approved'],
+          ['Message', 'Faithful to the Word'],
+          ['Clarity', 'What, when, where, how to join'],
+          ['Dates', 'Time zone always shown'],
+          ['Works anywhere', 'Phone, slow internet, outside WhatsApp'],
+          ['Privacy', 'No personal details without consent']
+        ],
+        docUrl: '/docs/ddbs-global-roles.pdf',
+        cardUrl: '/images/ddbs-nigeria/roles/global-product-manager.png',
+        extraCardUrl: '/images/ddbs-nigeria/roles/global-standard-checklist.png',
+        extraCardLabel: 'Global standard checklist card'
+      },
       icon: 'fa-gem',
       gradient: 'from-violet-600 to-purple-800',
       rosterOnly: true,

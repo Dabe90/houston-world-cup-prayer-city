@@ -973,3 +973,28 @@ body { background: #fbf6ee !important; }
 #serve > div:first-child::after { width: 340px; height: 340px; right: -100px; top: -140px; bottom: auto; }
 .hl-next::after { border-color: rgba(251,246,238,.10) !important; box-shadow: 0 0 0 40px rgba(251,246,238,.04); }
 .dash-greet, .dash-hero #dash-billion-countdown, #alive-hangout a.group > *, .ng-join-rail > div > .bg-gradient-to-br > *, #serve > div:first-child > * { position: relative; z-index: 1; }
+
+/* Global role card (Global Quality Manager, Global Product Manager) */
+#tab-home > #home-global-roles { order: -1; }
+#home-global-roles, #units-global-roles { display: grid; gap: 14px; }
+#home-global-roles.hidden, #units-global-roles.hidden { display: none; }
+#units-global-roles { margin-bottom: 14px; }
+.global-role-card { position: relative; overflow: hidden; isolation: isolate; border-radius: 26px; background: #fff; border: 1px solid var(--line); }
+.global-role-card::after { content: ""; position: absolute; z-index: -1; width: 300px; height: 300px; right: -100px; top: -130px; border-radius: 50%; border: 34px solid rgba(233,199,158,.12); box-shadow: 0 0 0 46px rgba(233,199,158,.06); }
+.grc-head { position: relative; padding: 22px 24px; background: #3a2419; color: #fbf6ee; }
+.grc-head::after { content: ""; position: absolute; width: 260px; height: 260px; right: -80px; top: -120px; border-radius: 50%; border: 30px solid rgba(233,199,158,.10); }
+.grc-kicker { margin: 0 0 4px; font-size: .85rem; font-weight: 800; color: #e9c79e; }
+.global-role-card h3 { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2rem) !important; font-weight: 800; color: #fbf6ee !important; letter-spacing: -.02em; }
+.grc-purpose { margin: 8px 0 0; max-width: 60ch; font-size: 1rem; color: rgba(251,246,238,.85); }
+.grc-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; padding: 20px 24px; }
+.grc-body h4 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+.grc-duties { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.grc-duties li { display: flex; gap: 12px; align-items: flex-start; font-size: .97rem; line-height: 1.45; color: var(--ink); }
+.grc-duties li span { flex: none; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--rose-soft); color: var(--rose); font-weight: 800; font-size: .8rem; }
+.grc-steps { list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 10px; border-left: 3px solid var(--rose-soft); }
+.grc-steps li small { display: block; font-size: .8rem; font-weight: 800; color: var(--rose); }
+.grc-steps li b { display: block; font-size: .97rem; color: var(--ink); }
+.grc-links { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 24px 22px; }
+.grc-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fbf6ee; color: var(--rose-deep); font-weight: 800; font-size: .92rem; text-decoration: none; }
+.grc-links a:first-child { background: var(--rose); border-color: var(--rose); color: #fff; }
+@media (max-width: 760px) { .grc-body { grid-template-columns: 1fr; } .grc-links a { flex: 1 1 100%; justify-content: center; } }
