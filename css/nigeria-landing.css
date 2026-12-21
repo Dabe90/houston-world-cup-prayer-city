@@ -704,6 +704,15 @@ body.ng-units-modal-open {
   #tab-programs .ng-surface {
     overflow-wrap: anywhere;
   }
+  #tab-my-members .ng-surface {
+    max-width: none;
+  }
+  #tab-my-members .family-leader-layout {
+    width: 100%;
+  }
+  #tab-my-members .family-add-results {
+    max-height: min(320px, 50vh);
+  }
 }
 #kingdom-workforce-list .btn-wf-in-training,
 #kingdom-workforce-list .btn-wf-approve {

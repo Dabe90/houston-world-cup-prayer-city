@@ -3198,6 +3198,43 @@
     return c.isLeaderView === true || c.role === 'leader';
   }
 
+  function familyLeaderResponsibilitiesAside(c) {
+    if (!isFamilyLeaderContext(c)) return '';
+    var label = escapeHtml(c.unitLabel || 'your family');
+    return (
+      '<aside class="family-leader-guide rounded-xl border border-teal-200 bg-gradient-to-b from-teal-50/90 via-white to-white p-4 text-sm text-slate-700 lg:sticky lg:top-2">' +
+      '<p class="text-[10px] font-bold uppercase tracking-wide text-teal-800 mb-1"><i class="fas fa-heart mr-1"></i>Why you lead</p>' +
+      '<h5 class="text-base font-bold text-slate-900 leading-snug mb-2">Your role as ' +
+      label +
+      ' leader</h5>' +
+      '<p class="text-xs text-slate-600 mb-3 leading-relaxed">You are a pastoral home within Dear Daughter — not just a list on the hub.</p>' +
+      '<ol class="space-y-2.5 text-xs leading-relaxed list-none m-0 p-0">' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">1</span>' +
+      '<span><strong class="text-slate-900">Know your family.</strong> Check on members regularly. Learn their names, stories, and needs.</span></li>' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">2</span>' +
+      '<span><strong class="text-slate-900">Link to DDBS leadership.</strong> Be the bridge between your family and Dear Daughter coordinators and leaders.</span></li>' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">3</span>' +
+      '<span><strong class="text-slate-900">Quarterly in-person meetings.</strong> Organize a face-to-face gathering with your family at least every quarter.</span></li>' +
+      '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">4</span>' +
+      '<span><strong class="text-slate-900">Mobilize for programs.</strong> Rally your family for DDBS programs, fasts, outreaches, and hub activities.</span></li>' +
+      '</ol>' +
+      '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> on the left to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
+      '</aside>'
+    );
+  }
+
+  function wrapFamilyLeaderUnitBody(c, innerHtml) {
+    if (!isFamilyLeaderContext(c)) return innerHtml;
+    return (
+      '<div class="family-leader-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(240px,300px)] gap-4 lg:gap-6 items-start">' +
+      '<div class="family-leader-main min-w-0">' +
+      innerHtml +
+      '</div>' +
+      familyLeaderResponsibilitiesAside(c) +
+      '</div>'
+    );
+  }
+
   function familyRosterAddPanelHtml(c) {
     return (
       '<div class="family-add-panel mb-4 rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/40 p-3 sm:p-4" data-unit-id="' +
@@ -3823,7 +3860,7 @@
             people.length +
             ' members</span></span></summary>' +
             '<div class="p-4 border-t border-slate-100">' +
-            rosterBlock +
+            wrapFamilyLeaderUnitBody(c, rosterBlock) +
             '</div></details>'
           );
         })
