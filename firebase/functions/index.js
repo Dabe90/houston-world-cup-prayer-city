@@ -1785,6 +1785,7 @@ exports.runCampaignThankYouHttp = onRequest(
 exports.saveNigeriaProfile = nigeriaVolunteer.saveNigeriaProfile;
 exports.setNigeriaMemberRole = nigeriaVolunteer.setNigeriaMemberRole;
 exports.getNigeriaWorkersDirectory = nigeriaVolunteer.getNigeriaWorkersDirectory;
+exports.getNigeriaFamilyAddCandidates = nigeriaVolunteer.getNigeriaFamilyAddCandidates;
 exports.recordNigeriaAttendance = nigeriaVolunteer.recordNigeriaAttendance;
 exports.submitNigeriaAbsenceRequest = nigeriaVolunteer.submitNigeriaAbsenceRequest;
 exports.getNigeriaDashboard = nigeriaVolunteer.getNigeriaDashboard;

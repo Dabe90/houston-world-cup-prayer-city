@@ -335,6 +335,19 @@ function isGroupUnitId(unitId) {
   return /^group[1-6]$/.test(String(unitId || ''));
 }
 
+function isFamilyUnitId(unitId) {
+  return /^family-/.test(String(unitId || ''));
+}
+
+function otherFamilyMembership(units, exceptUnitId) {
+  const list = Array.isArray(units) ? units : [];
+  for (const u of list) {
+    if (!u || !u.unitId || u.unitId === exceptUnitId) continue;
+    if (isFamilyUnitId(u.unitId)) return u;
+  }
+  return null;
+}
+
 /** Workers Coordinator leaders (and superusers) may manage Group 1–6 rosters. */
 function canManageUnitRoster(profile, unitId, isSuperUser, email) {
   if (isSuperUser) return true;
@@ -1328,16 +1341,38 @@ const setNigeriaMemberRole = onCall(async (request) => {
   let units = normalizeProfileUnits(targetProfile);
   const unit = getUnit(unitId);
   const canCoord = canPromoteWorkersForProfile(callerProfile, isSuper, access.email);
+  const familyUnit = isFamilyUnitId(unitId);
+  const familyLeader = familyUnit && isLeaderOfUnit(callerProfile, unitId, false);
   let existing = units.find((u) => u.unitId === unitId);
   if (!existing) {
     if (action === 'remove') {
       throw new HttpsError('failed-precondition', 'That person is not in this unit.');
     }
-    if (!canCoord) {
+    const canAdd =
+      canCoord || (familyLeader && action === 'member');
+    if (!canAdd) {
       throw new HttpsError(
         'failed-precondition',
-        'That person is not in this unit. Coordinators can assign them from the All workers list.'
+        familyUnit
+          ? 'Family leaders can add members to their family from My members.'
+          : 'That person is not in this unit. Coordinators can assign them from the All workers list.'
       );
+    }
+    if (familyLeader && !canCoord && action !== 'member') {
+      throw new HttpsError(
+        'permission-denied',
+        'Only a coordinator can assign family leadership roles.'
+      );
+    }
+    const otherFamily = otherFamilyMembership(units, unitId);
+    if (otherFamily && !canCoord) {
+      throw new HttpsError(
+        'failed-precondition',
+        `That person is already in ${otherFamily.unitLabel || otherFamily.unitId}. Ask a coordinator to move them if needed.`
+      );
+    }
+    if (otherFamily && canCoord && action === 'member') {
+      units = units.filter((u) => u.unitId !== otherFamily.unitId);
     }
     units.push({ unitId, unitLabel: unit.label, role: action });
     existing = units[units.length - 1];
@@ -1439,6 +1474,71 @@ const getNigeriaWorkersDirectory = onCall(
     });
 
     return { ok: true, workers, units, count: workers.length };
+  }
+);
+
+/** Family leaders: search hub workers to add as family members (one family per person). */
+const getNigeriaFamilyAddCandidates = onCall(
+  { timeoutSeconds: 60, memory: '512MiB' },
+  async (request) => {
+    const uid = requireAuth(request);
+    const db = admin.firestore();
+    const access = await assertNigeriaVolunteerAccess(db, uid, request.auth);
+    const unitId = String(request.data?.unitId || '').trim();
+    if (!unitId || !isFamilyUnitId(unitId)) {
+      throw new HttpsError('invalid-argument', 'Valid family unit required.');
+    }
+    const callerSnap = await db.collection('nigeria_volunteers').doc(uid).get();
+    if (!callerSnap.exists) {
+      throw new HttpsError('failed-precondition', 'Profile required.');
+    }
+    const callerProfile = callerSnap.data();
+    const isSuper =
+      access.isSuperUser === true || callerProfile.isSuperUser === true;
+    const canCoord = canPromoteWorkersForProfile(callerProfile, isSuper, access.email);
+    const familyLeader = isLeaderOfUnit(callerProfile, unitId, false);
+    if (!isSuper && !canCoord && !familyLeader) {
+      throw new HttpsError('permission-denied', 'Family leaders only.');
+    }
+
+    const q = String(request.data?.q || '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 80);
+
+    const snap = await db.collection('nigeria_volunteers').limit(900).get();
+    let candidates = [];
+    snap.docs.forEach((doc) => {
+      const d = doc.data() || {};
+      const units = normalizeProfileUnits(d);
+      if (units.some((u) => u.unitId === unitId)) return;
+      const other = otherFamilyMembership(units, unitId);
+      const name = String(d.name || '').trim() || 'Unnamed';
+      const email = String(d.email || '').trim();
+      const phone = String(d.phone || '').trim();
+      candidates.push({
+        uid: doc.id,
+        name,
+        email,
+        phone,
+        inOtherFamily: other
+          ? { unitId: other.unitId, unitLabel: other.unitLabel || other.unitId }
+          : null,
+      });
+    });
+
+    if (q) {
+      candidates = candidates.filter((c) => {
+        const hay = (c.name + ' ' + c.email + ' ' + c.phone).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+
+    candidates.sort((a, b) => a.name.localeCompare(b.name));
+    if (!canCoord && !isSuper) {
+      candidates = candidates.filter((c) => !c.inOtherFamily);
+    }
+    return { ok: true, candidates: candidates.slice(0, 80), count: candidates.length };
   }
 );
 
@@ -1803,9 +1903,10 @@ const getNigeriaDashboard = onCall(
         absenceTargetMeeting: null,
         canRequestPlanned: false,
         canRequestEmergency: false,
-        canSubmitReport: false,
+        canSubmitReport: isUnitLeader && isFamilyUnitId(unit.id),
         canEditVision: false,
         isLeaderView: isUnitLeader,
+        isFamilyUnit: isFamilyUnitId(unit.id),
         teamRoster,
         rosterDeferred,
         meetingAttendance: null,
@@ -4270,6 +4371,7 @@ module.exports = {
   saveNigeriaProfile,
   setNigeriaMemberRole,
   getNigeriaWorkersDirectory,
+  getNigeriaFamilyAddCandidates,
   recordNigeriaAttendance,
   submitNigeriaAbsenceRequest,
   getNigeriaDashboard,

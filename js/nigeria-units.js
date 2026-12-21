@@ -388,6 +388,10 @@
     return !!(u && u.rosterOnly);
   }
 
+  function isFamilyUnitId(unitId) {
+    return /^family-/.test(String(unitId || ''));
+  }
+
   /**
    * Meeting key for a specific occurrence date (start date in Lagos YMD).
    */
@@ -552,6 +556,7 @@
     ATTENDANCE_MISS_START_YMD: ATTENDANCE_MISS_START_YMD,
     getUnit: getUnit,
     isRosterOnlyUnit: isRosterOnlyUnit,
+    isFamilyUnitId: isFamilyUnitId,
     membershipsFromProfile: membershipsFromProfile,
     mergeUnitContexts: mergeUnitContexts,
     meetingScheduleLabel: meetingScheduleLabel,

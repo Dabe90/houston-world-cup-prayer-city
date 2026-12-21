@@ -565,7 +565,9 @@
         alreadyCheckedIn: false,
         attendanceStats: profile.attendanceStats || null,
         latestReport: null,
-        canSubmitReport: m.role === 'leader' || isSuperUser,
+        canSubmitReport:
+          (m.role === 'leader' || isSuperUser) &&
+          (!!(unit && unit.rosterOnly) ? NigeriaUnits.isFamilyUnitId(m.unitId) : true),
         canEditVision: extras.canEditVision,
         absenceQuotas: extras.absenceQuotas,
         absenceRequest: extras.absenceRequest,
@@ -3191,6 +3193,148 @@
     );
   }
 
+  function isFamilyLeaderContext(c) {
+    if (!c || !window.NigeriaUnits || !NigeriaUnits.isFamilyUnitId(c.unitId)) return false;
+    return c.isLeaderView === true || c.role === 'leader';
+  }
+
+  function familyRosterAddPanelHtml(c) {
+    return (
+      '<div class="family-add-panel mb-4 rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/40 p-3 sm:p-4" data-unit-id="' +
+      escapeHtml(c.unitId) +
+      '">' +
+      '<div class="flex items-start gap-2 mb-2">' +
+      '<span class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="fas fa-user-plus"></i></span>' +
+      '<div><h5 class="text-sm font-bold text-slate-900">Add family members</h5>' +
+      '<p class="text-[11px] text-slate-600 leading-snug">Search hub workers and add them to <strong>' +
+      escapeHtml(c.unitLabel) +
+      '</strong>. Each person can belong to one family.</p></div></div>' +
+      '<input type="search" class="family-add-search w-full rounded-xl border border-amber-200/80 bg-white px-3 py-2 text-sm" placeholder="Search name, email, or phone…" autocomplete="off" />' +
+      '<div class="family-add-results mt-2 space-y-1.5 max-h-[min(240px,40vh)] overflow-y-auto"></div>' +
+      '<p class="family-add-hint text-[10px] text-slate-500 mt-2 hidden">Type at least 2 characters to search.</p>' +
+      '</div>'
+    );
+  }
+
+  function renderFamilyCandidateRow(c, person) {
+    var blocked = person.inOtherFamily;
+    return (
+      '<div class="family-candidate flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2" data-uid="' +
+      escapeHtml(person.uid) +
+      '">' +
+      '<div class="min-w-0 flex-1">' +
+      '<p class="text-sm font-semibold text-slate-900 truncate">' +
+      escapeHtml(person.name) +
+      '</p>' +
+      '<p class="text-[10px] text-slate-500 truncate">' +
+      escapeHtml(person.email || person.phone || '') +
+      '</p>' +
+      (blocked
+        ? '<p class="text-[10px] text-amber-800 mt-0.5">In ' +
+          escapeHtml(blocked.unitLabel) +
+          ' — coordinator must move</p>'
+        : '') +
+      '</div>' +
+      (blocked
+        ? '<span class="text-[10px] text-slate-400 shrink-0">Locked</span>'
+        : '<button type="button" class="family-add-btn shrink-0 text-[11px] font-semibold rounded-lg bg-ng-green text-white px-2.5 py-1 hover:bg-emerald-700" data-unit-id="' +
+          escapeHtml(c.unitId) +
+          '" data-uid="' +
+          escapeHtml(person.uid) +
+          '">Add</button>') +
+      '</div>'
+    );
+  }
+
+  var familyAddSearchTimer = null;
+
+  function bindFamilyAddPanels(wrap) {
+    if (!wrap || !functions) return;
+    wrap.querySelectorAll('.family-add-panel').forEach(function (panel) {
+      if (panel.dataset.bound) return;
+      panel.dataset.bound = '1';
+      var unitId = panel.getAttribute('data-unit-id');
+      var search = panel.querySelector('.family-add-search');
+      var results = panel.querySelector('.family-add-results');
+      var hint = panel.querySelector('.family-add-hint');
+      if (!search || !results || !unitId) return;
+
+      function runSearch() {
+        var q = search.value.trim();
+        if (q.length < 2) {
+          results.innerHTML = '';
+          if (hint) {
+            hint.classList.toggle('hidden', q.length === 0);
+          }
+          return;
+        }
+        if (hint) hint.classList.add('hidden');
+        results.innerHTML =
+          '<p class="text-xs text-slate-500 py-3 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>Searching…</p>';
+        hubCallable('getNigeriaFamilyAddCandidates', 60000)({ unitId: unitId, q: q })
+          .then(function (res) {
+            var list = (res.data && res.data.candidates) || [];
+            if (!list.length) {
+              results.innerHTML =
+                '<p class="text-xs text-slate-500 py-2">No matches. They need a Nigeria hub profile first.</p>';
+              return;
+            }
+            var ctx = { unitId: unitId, unitLabel: panel.closest('.my-members-unit') ? '' : unitId };
+            var details = panel.closest('details.my-members-unit');
+            if (details) {
+              var title = details.querySelector('.font-semibold');
+              if (title) ctx.unitLabel = title.textContent;
+            }
+            results.innerHTML = list
+              .map(function (p) {
+                return renderFamilyCandidateRow(ctx, p);
+              })
+              .join('');
+            results.querySelectorAll('.family-add-btn').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var targetUid = btn.getAttribute('data-uid');
+                var uidUnit = btn.getAttribute('data-unit-id');
+                var row = btn.closest('.family-candidate');
+                var name =
+                  row && row.querySelector('.font-semibold')
+                    ? row.querySelector('.font-semibold').textContent
+                    : 'this person';
+                if (!window.confirm('Add ' + name + ' to your family?')) return;
+                btn.disabled = true;
+                btn.textContent = 'Adding…';
+                hubCallable('setNigeriaMemberRole', 45000)({
+                  unitId: uidUnit,
+                  targetUid: targetUid,
+                  role: 'member',
+                })
+                  .then(function () {
+                    setStatus('Family member added.', 'success');
+                    softReloadDashboard();
+                  })
+                  .catch(function (err) {
+                    window.alert((err && err.message) || 'Could not add member.');
+                    btn.disabled = false;
+                    btn.textContent = 'Add';
+                  });
+              });
+            });
+          })
+          .catch(function (err) {
+            results.innerHTML =
+              '<p class="text-xs text-red-600 py-2">' + escapeHtml((err && err.message) || 'Search failed') + '</p>';
+          });
+      }
+
+      search.addEventListener('input', function () {
+        clearTimeout(familyAddSearchTimer);
+        familyAddSearchTimer = setTimeout(runSearch, 320);
+      });
+      search.addEventListener('focus', function () {
+        if (search.value.trim().length >= 2) runSearch();
+      });
+    });
+  }
+
   function rosterList(c) {
     var raw = c && c.teamRoster;
     if (Array.isArray(raw)) return raw;
@@ -3205,8 +3349,16 @@
 
   function teamRosterHtml(c, isSuperUser, canPromoteWorkers) {
     var roster = rosterList(c);
+    var familyLead = isFamilyLeaderContext(c);
+    var familyAdd = familyLead ? familyRosterAddPanelHtml(c) : '';
     if (!c.isLeaderView) return '';
     if (!roster.length) {
+      if (familyLead) {
+        return (
+          familyAdd +
+          '<p class="text-xs text-slate-600">No family members yet — search above to add people.</p>'
+        );
+      }
       if (canPromoteWorkers) {
         return (
           '<p class="text-xs text-slate-600">No one in this unit yet. Use <strong>All workers</strong> above to assign someone as member or leader.</p>'
@@ -3299,8 +3451,11 @@
 
     return (
       '<div class="team-roster mt-1">' +
+      familyAdd +
       '<div class="flex items-center justify-between mb-2">' +
-      '<h4 class="text-sm font-bold text-slate-900"><i class="fas fa-users text-brand mr-1"></i>Team roster</h4>' +
+      '<h4 class="text-sm font-bold text-slate-900"><i class="fas fa-users text-brand mr-1"></i>' +
+      (familyLead ? 'Family members' : 'Team roster') +
+      '</h4>' +
       '<span class="text-[11px] text-slate-500">' +
       roster.length +
       ' member' +
@@ -3570,6 +3725,7 @@
         .join('');
       list.innerHTML = rosterHtml;
       bindRosterManage(list);
+      bindFamilyAddPanels(list);
     }
 
     if (needsRoster) {

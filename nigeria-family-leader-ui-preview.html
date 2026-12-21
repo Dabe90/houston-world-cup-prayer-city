@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Family leader dashboard — UI preview (Favour Family)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#0f766e',
+            'ng-green': '#008751',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: #f1f5f9; }
+    .tab-btn.active { background: #008751; color: #fff; border-color: #008751; }
+    details[open] .chev { transform: rotate(90deg); }
+  </style>
+</head>
+<body class="text-slate-800">
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+    <div>
+      <p class="text-xs text-ng-green font-bold uppercase tracking-wide">UI preview — not live data</p>
+      <h1 class="text-lg font-bold text-slate-900">Family leader view · Favour Family</h1>
+    </div>
+    <span class="text-sm text-slate-500">Signed in as <strong>Family leader</strong></span>
+  </header>
+
+  <main class="max-w-3xl mx-auto p-4 space-y-6">
+    <p class="text-sm text-slate-600 bg-white rounded-xl border border-slate-200 p-4">
+      This is how <strong>My members</strong> and <strong>Reports</strong> will look for someone you made leader of
+      <strong>Favour Family</strong> or <strong>Mercy Family</strong>. Open this file in your browser to compare layouts.
+    </p>
+
+    <!-- Tabs mock -->
+    <div class="flex flex-wrap gap-2">
+      <span class="tab-btn text-sm font-semibold px-4 py-2 rounded-full border border-slate-200 bg-white">Home</span>
+      <span class="tab-btn text-sm font-semibold px-4 py-2 rounded-full border border-slate-200 bg-white">Units</span>
+      <span class="tab-btn active text-sm font-semibold px-4 py-2 rounded-full border">My members</span>
+      <span class="tab-btn text-sm font-semibold px-4 py-2 rounded-full border border-slate-200 bg-white">Reports</span>
+    </div>
+
+    <!-- MY MEMBERS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-1"><i class="fas fa-users text-brand mr-2"></i>My members</h2>
+      <p class="text-xs text-slate-500 mb-4">Family leaders add members and message them. Coordinators still use <em>All workers</em> for moves between families.</p>
+
+      <details class="rounded-2xl border border-slate-200 overflow-hidden" open>
+        <summary class="cursor-pointer list-none px-4 py-3 bg-slate-50/80 hover:bg-slate-50">
+          <span class="flex items-center gap-2">
+            <i class="fas fa-chevron-right chev text-slate-400 text-xs transition-transform"></i>
+            <span class="font-semibold flex-1">Favour Family</span>
+            <span class="text-[11px] text-slate-500">12 members</span>
+          </span>
+        </summary>
+        <div class="p-4 border-t border-slate-100 space-y-4">
+          <!-- Add panel -->
+          <div class="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/40 p-4">
+            <div class="flex items-start gap-2 mb-2">
+              <span class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="fas fa-user-plus"></i></span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Add family members</h3>
+                <p class="text-[11px] text-slate-600">Search hub workers and add them to <strong>Favour Family</strong>. Each person belongs to one family.</p>
+              </div>
+            </div>
+            <input type="search" value="ada" class="w-full rounded-xl border border-amber-200/80 bg-white px-3 py-2 text-sm" placeholder="Search name, email, or phone…" readonly />
+            <div class="mt-2 space-y-1.5">
+              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-semibold truncate">Ada Ogunleye</p>
+                  <p class="text-[10px] text-slate-500">ada.o@example.com</p>
+                </div>
+                <button type="button" class="text-[11px] font-semibold rounded-lg bg-ng-green text-white px-2.5 py-1">Add</button>
+              </div>
+              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 opacity-80">
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-semibold truncate">Adaeze Nwachukwu</p>
+                  <p class="text-[10px] text-amber-800">In Mercy Family — coordinator must move</p>
+                </div>
+                <span class="text-[10px] text-slate-400 shrink-0">Locked</span>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="text-sm font-bold"><i class="fas fa-users text-brand mr-1"></i>Family members</h4>
+          <div class="space-y-2">
+            <div class="rounded-xl border border-slate-100 bg-white p-2.5 flex gap-2">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold">Chioma Adeyemi</span>
+                  <span class="text-[9px] font-bold uppercase rounded px-1.5 py-0.5 bg-amber-100 text-amber-800">Leader</span>
+                </div>
+                <p class="text-[11px] text-slate-500">+234 801 234 5678</p>
+              </div>
+              <a href="#" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1"><i class="fas fa-comment-dots mr-1"></i>Message</a>
+            </div>
+            <div class="rounded-xl border border-slate-100 bg-white p-2.5 flex gap-2">
+              <div class="flex-1">
+                <span class="text-sm font-semibold">Tolu Bakare</span>
+                <p class="text-[11px] text-slate-500">0 missed · 0 late · last 8 wks</p>
+                <div class="flex gap-1 mt-1.5">
+                  <button type="button" class="text-[10px] font-semibold rounded-md border border-red-200 text-red-700 px-2 py-0.5">Remove</button>
+                </div>
+              </div>
+              <a href="#" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 self-start"><i class="fas fa-comment-dots mr-1"></i>Message</a>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900 mb-1"><i class="fas fa-file-lines text-brand mr-2"></i>Reports — monthly family report</h2>
+      <p class="text-xs text-slate-500 mb-4">Same report flow as ministry teams; family leaders pick <strong>Favour Family</strong> and file for the month.</p>
+
+      <p class="text-xs font-semibold text-slate-700 mb-2">Which team are you reporting for?</p>
+      <div class="grid sm:grid-cols-2 gap-3 mb-5">
+        <label class="cursor-pointer rounded-2xl border-2 ring-2 ring-amber-400 shadow-md p-4 bg-amber-50 border-amber-200">
+          <div class="flex items-start gap-3">
+            <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-white flex items-center justify-center shadow-sm"><i class="fas fa-house-chimney-user"></i></span>
+            <div>
+              <span class="font-semibold block">Favour Family</span>
+              <span class="text-xs text-slate-500 mt-0.5 block">You lead this team — tap to report</span>
+            </div>
+          </div>
+        </label>
+        <label class="cursor-pointer rounded-2xl border-2 border-transparent p-4 bg-slate-50 border-slate-200 opacity-60">
+          <div class="flex items-start gap-3">
+            <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center"><i class="fas fa-users"></i></span>
+            <div>
+              <span class="font-semibold block">Group 3</span>
+              <span class="text-xs text-slate-500">Member — view only</span>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3 text-sm">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="block"><span class="text-xs font-semibold text-slate-600">Month</span>
+            <input class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" value="December 2026" readonly /></label>
+          <label class="block"><span class="text-xs font-semibold text-slate-600">Family gatherings held</span>
+            <input class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" value="4" readonly /></label>
+        </div>
+        <label class="block"><span class="text-xs font-semibold text-slate-600">Activities & pastoral care</span>
+          <textarea class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 h-20" readonly>Weekly WhatsApp check-ins, prayer partners paired, two members visited when ill…</textarea></label>
+        <label class="block"><span class="text-xs font-semibold text-slate-600">Highlights & testimonies</span>
+          <textarea class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 h-16" readonly>Three new believers mentored; family fast day…</textarea></label>
+        <button type="button" class="w-full sm:w-auto rounded-xl bg-ng-green text-white font-semibold px-6 py-2.5">Preview & submit report</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
