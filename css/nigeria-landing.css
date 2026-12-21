@@ -704,14 +704,21 @@ body.ng-units-modal-open {
   #tab-programs .ng-surface {
     overflow-wrap: anywhere;
   }
-  #tab-my-members .ng-surface {
-    max-width: none;
+}
+
+/* My members: main card left, family leader guide in open space on the right (xl+) */
+.my-members-shell {
+  display: block;
+}
+@media (min-width: 1280px) {
+  .my-members-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: 1.75rem;
+    align-items: start;
   }
-  #tab-my-members .family-leader-layout {
-    width: 100%;
-  }
-  #tab-my-members .family-add-results {
-    max-height: min(320px, 50vh);
+  .family-leader-guide-column:not(.hidden) {
+    display: block;
   }
 }
 #kingdom-workforce-list .btn-wf-in-training,

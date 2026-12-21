@@ -21,7 +21,7 @@
   <meta name="twitter:image" content="https://prayercityhtx.com/images/ddbs-nigeria/who-we-are-jesus-march.png" />
   <meta name="description" content="Dear Daughter Bible Study Group Nigeria: global light since 2017, Jesus March, and the undiluted Word for the nations." />
   <link rel="stylesheet" href="/css/site-readable.css?v=20261113c" />
-  <link rel="stylesheet" href="/css/nigeria-landing.css?v=20261230f" />
+  <link rel="stylesheet" href="/css/nigeria-landing.css?v=20261230g" />
   <script async src="/js/visit-beacon.js?v=20261113c"></script>
   <link rel="stylesheet" href="/css/tailwind-ng.css?v=20261103p" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/css/mobile.css?v=20260915b" media="print" onload="this.media='all'" />
@@ -717,12 +717,18 @@
             <div id="units-cards" class="space-y-4"></div>
           </div>
 
-          <div id="tab-my-members" class="tab-panel hidden space-y-4">
-            <div class="ng-surface p-5">
-              <h3 class="font-semibold text-slate-900 mb-1"><i class="fas fa-users text-brand mr-2"></i>My members</h3>
-              <p class="text-xs text-slate-500 mb-4">Leaders see their unit rosters. Workers Coordinators also get <strong>All workers</strong> to assign anyone to any unit (member or leader), including empty groups.</p>
-              <div id="coordinator-workers-host" class="hidden mb-4"></div>
-              <div id="my-members-list" class="space-y-4 text-sm"></div>
+          <div id="tab-my-members" class="tab-panel hidden">
+            <div class="my-members-shell">
+              <div class="my-members-main min-w-0">
+                <div class="ng-surface p-5">
+                  <h3 class="font-semibold text-slate-900 mb-1"><i class="fas fa-users text-brand mr-2"></i>My members</h3>
+                  <p class="text-xs text-slate-500 mb-4">Leaders see their unit rosters. Workers Coordinators also get <strong>All workers</strong> to assign anyone to any unit (member or leader), including empty groups.</p>
+                  <div id="coordinator-workers-host" class="hidden mb-4"></div>
+                  <div id="my-members-list" class="space-y-4 text-sm"></div>
+                </div>
+                <div id="family-leader-guide-mobile" class="hidden mt-4 xl:hidden"></div>
+              </div>
+              <div id="family-leader-guide-column" class="family-leader-guide-column hidden min-w-0"></div>
             </div>
           </div>
 
@@ -859,7 +865,7 @@
       window.__ngDomReady = true;
     });
   </script>
-  <script defer src="/js/nigeria-boot.js?v=20261230f"></script>
+  <script defer src="/js/nigeria-boot.js?v=20261230g"></script>
   <script defer src="/js/billion-countdown.js?v=20260713m"></script>
   <script defer src="/js/nigeria-units.js?v=20261230d"></script>
   <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261201c"></script>

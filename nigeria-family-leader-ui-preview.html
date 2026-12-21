@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Family leader — Add members UI preview (v2)</title>
+  <title>Family leader layout — guide outside main card</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    body { font-family: system-ui, "Segoe UI", sans-serif; background: #f1f5f9; color: #1e293b; }
-    details[open] .chev { transform: rotate(90deg); }
+    body { font-family: system-ui, sans-serif; background: #f1f5f9; }
+    @media (min-width: 1280px) {
+      .my-members-shell { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 1.75rem; align-items: start; }
+    }
     .list-tab.on { background: #fff; border-color: #fbbf24; color: #78350f; }
     .list-tab:not(.on) { background: rgba(255,255,255,.6); border-color: #fde68a; color: #64748b; }
     .pane { display: none; }
@@ -16,117 +18,43 @@
     .btn-add { background: #008751; color: #fff; font-size: 11px; font-weight: 600; border-radius: 8px; padding: 4px 10px; }
   </style>
 </head>
-<body>
-  <header class="bg-white border-b border-slate-200 px-4 py-3">
-    <p class="text-xs font-bold uppercase tracking-wide" style="color:#008751">UI preview v2</p>
-    <h1 class="text-lg font-bold">Family leader · Favour Family</h1>
-    <p class="text-sm text-slate-500 mt-1">Tabs: <strong>Search</strong> · <strong>All members</strong> · <strong>New sign-ups</strong> — click <strong>Add</strong> on a row.</p>
-  </header>
+<body class="text-slate-800 p-4 max-w-6xl mx-auto">
+  <p class="text-xs font-bold uppercase mb-2" style="color:#008751">Layout preview — guide sits in open space, not inside the white card</p>
 
-  <main class="max-w-3xl mx-auto p-4">
-    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-      <h2 class="font-semibold mb-4"><i class="fas fa-users mr-2" style="color:#0f766e"></i>My members → Favour Family</h2>
-
-      <details open class="rounded-2xl border border-slate-200 overflow-hidden">
-        <summary class="list-none cursor-pointer px-4 py-3 bg-slate-50 flex items-center gap-2">
-          <i class="fas fa-chevron-right chev text-xs text-slate-400"></i>
-          <span class="font-semibold flex-1">Favour Family</span>
-          <span class="text-[11px] text-slate-500">8 members</span>
-        </summary>
-        <div class="p-4 border-t border-slate-100">
-          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-4 items-start">
-          <div class="min-w-0 space-y-4">
-
-          <div class="rounded-xl border border-amber-200 p-4" style="background:linear-gradient(135deg,#fffbeb,#fff7ed)">
-            <div class="flex gap-2 mb-3">
-              <span class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center"><i class="fas fa-user-plus"></i></span>
-              <div>
-                <h3 class="text-sm font-bold">Add family members</h3>
-                <p class="text-[11px] text-slate-600">Search, browse all hub members, or new sign-ups from Join the family.</p>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-1 mb-2">
-              <button type="button" class="list-tab on text-[11px] font-semibold rounded-lg px-2.5 py-1 border" data-pane="search">Search</button>
-              <button type="button" class="list-tab text-[11px] font-semibold rounded-lg px-2.5 py-1 border" data-pane="all">All members</button>
+  <div class="my-members-shell">
+    <div class="ng-surface bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <h2 class="font-semibold mb-4">My members (full-width card — unchanged inside)</h2>
+      <details open class="rounded-2xl border border-slate-200">
+        <summary class="px-4 py-3 bg-slate-50 font-semibold cursor-pointer">Favour Family · 8 members</summary>
+        <div class="p-4 border-t">
+          <div class="rounded-xl border border-amber-200 p-4 mb-4" style="background:linear-gradient(135deg,#fffbeb,#fff7ed)">
+            <p class="text-sm font-bold mb-2">Add family members</p>
+            <div class="flex gap-1 mb-2">
+              <button type="button" class="list-tab on text-[11px] font-semibold rounded-lg px-2.5 py-1 border" data-pane="all">All members</button>
               <button type="button" class="list-tab text-[11px] font-semibold rounded-lg px-2.5 py-1 border" data-pane="new">New sign-ups</button>
             </div>
-            <input type="search" class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm mb-2" placeholder="Filter or search…" />
-
-            <div class="pane on space-y-1.5 max-h-64 overflow-y-auto" data-pane="search">
-              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                <div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate">Ada Ogunleye</p><p class="text-[10px] text-slate-500">ada.o@example.com</p></div>
-                <button type="button" class="btn-add">Add</button>
-              </div>
+            <div class="space-y-1 max-h-72 overflow-y-auto" data-pane="all">
+              <div class="flex justify-between items-center border rounded-lg bg-white px-2 py-2"><span class="text-sm font-semibold">Blessing Eze</span><button class="btn-add">Add</button></div>
+              <div class="flex justify-between items-center border rounded-lg bg-white px-2 py-2"><span class="text-sm font-semibold">Funke Adeleke</span><button class="btn-add">Add</button></div>
+              <div class="flex justify-between items-center border rounded-lg bg-white px-2 py-2 opacity-70"><span class="text-sm">Adaeze · In Mercy Family</span><span class="text-xs text-slate-400">Locked</span></div>
             </div>
-
-            <div class="pane space-y-1.5 max-h-64 overflow-y-auto" data-pane="all">
-              <p class="text-[10px] font-bold uppercase text-slate-600">All hub members</p>
-              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                <div class="flex-1"><p class="text-sm font-semibold">Blessing Eze</p><p class="text-[10px] text-slate-500">blessing@example.com</p></div>
-                <button type="button" class="btn-add">Add</button>
-              </div>
-              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
-                <div class="flex-1"><p class="text-sm font-semibold">Funke Adeleke</p><p class="text-[10px] text-slate-500">funke@example.com</p></div>
-                <button type="button" class="btn-add">Add</button>
-              </div>
-              <div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 opacity-75">
-                <div class="flex-1"><p class="text-sm font-semibold">Adaeze Nwachukwu</p><p class="text-[10px] text-amber-800">In Mercy Family — coordinator must move</p></div>
-                <span class="text-[10px] text-slate-400">Locked</span>
-              </div>
-              <p class="text-[10px] font-bold uppercase text-violet-700 mt-3">New sign-ups (shown on All tab too)</p>
-              <div class="flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-2">
-                <div class="flex-1"><p class="text-sm font-semibold">Michael Udo <span class="text-[9px] uppercase text-violet-700">New</span></p></div>
-                <button type="button" class="btn-add">Add</button>
-              </div>
-            </div>
-
-            <div class="pane space-y-1.5 max-h-64 overflow-y-auto" data-pane="new">
-              <p class="text-[10px] font-bold uppercase text-violet-700">New sign-ups</p>
-              <div class="flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-2">
-                <div class="flex-1">
-                  <p class="text-sm font-semibold">Jennifer Okon <span class="text-[9px] uppercase text-violet-700">New</span></p>
-                  <p class="text-[10px] text-violet-800">Not on hub yet — welcome first, then Add when they sign in</p>
-                </div>
-                <span class="text-[10px] text-slate-400">Pending</span>
-              </div>
-              <div class="flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-2">
-                <div class="flex-1"><p class="text-sm font-semibold">Michael Udo <span class="text-[9px] uppercase text-violet-700">New</span></p><p class="text-[10px] text-slate-500">Hub profile ready</p></div>
-                <button type="button" class="btn-add">Add</button>
-              </div>
-            </div>
-
-            <p class="text-[10px] text-slate-500 mt-2">Live hub: open <strong>All members</strong> or <strong>New sign-ups</strong> to load lists; filter box works on every tab.</p>
           </div>
-
-          <h4 class="text-sm font-bold">Family members (your roster)</h4>
-          <div class="rounded-xl border bg-white p-2.5 text-sm"><span class="font-semibold">Chioma Adeyemi</span> <span class="text-[9px] bg-amber-100 text-amber-800 px-1.5 rounded font-bold">LEADER</span></div>
-          </div>
-
-          <aside class="rounded-xl border border-teal-200 p-4 text-sm" style="background:linear-gradient(180deg,#f0fdfa,#fff)">
-            <p class="text-[10px] font-bold uppercase text-teal-800 mb-1">Why you lead</p>
-            <h3 class="text-base font-bold mb-2">Your role as Favour Family leader</h3>
-            <ol class="space-y-2 text-xs list-none p-0 m-0">
-              <li><strong>Know your family.</strong> Check on members; learn names, stories, and needs.</li>
-              <li><strong>Link to DDBS leadership.</strong> Bridge your family and Dear Daughter leaders.</li>
-              <li><strong>Quarterly in-person meetings.</strong> Gather your family face-to-face each quarter.</li>
-              <li><strong>Mobilize for programs.</strong> Rally them for DDBS programs, fasts, and outreaches.</li>
-            </ol>
-          </aside>
-          </div>
+          <p class="text-sm font-bold">Family members</p>
+          <p class="text-sm text-slate-600 mt-2">Roster rows (full width)…</p>
         </div>
       </details>
-    </section>
-  </main>
+    </div>
 
-  <script>
-    document.querySelectorAll('.list-tab').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-pane');
-        document.querySelectorAll('.list-tab').forEach(function (b) { b.classList.toggle('on', b === btn); });
-        document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-pane') === id); });
-      });
-    });
-  </script>
+    <aside class="rounded-2xl border border-teal-200 p-5 shadow-sm xl:sticky xl:top-4" style="background:linear-gradient(180deg,#f0fdfa,#fff)">
+      <p class="text-[10px] font-bold uppercase text-teal-800 mb-1">Why you lead</p>
+      <h3 class="text-base font-bold mb-2">Your role as Favour Family leader</h3>
+      <ol class="space-y-2.5 text-xs list-none p-0">
+        <li><strong>Know your family.</strong> Check on members; learn names, stories, and needs.</li>
+        <li><strong>Link to DDBS leadership.</strong> Bridge your family and Dear Daughter leaders.</li>
+        <li><strong>Quarterly in-person meetings.</strong> Gather face-to-face each quarter.</li>
+        <li><strong>Mobilize for programs.</strong> Rally them for DDBS programs, fasts, and outreaches.</li>
+      </ol>
+    </aside>
+  </div>
 </body>
 </html>

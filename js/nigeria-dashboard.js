@@ -3202,7 +3202,7 @@
     if (!isFamilyLeaderContext(c)) return '';
     var label = escapeHtml(c.unitLabel || 'your family');
     return (
-      '<aside class="family-leader-guide rounded-xl border border-teal-200 bg-gradient-to-b from-teal-50/90 via-white to-white p-4 text-sm text-slate-700 lg:sticky lg:top-2">' +
+      '<aside class="family-leader-guide rounded-2xl border border-teal-200 bg-gradient-to-b from-teal-50/90 via-white to-white p-5 text-sm text-slate-700 shadow-sm xl:sticky xl:top-4">' +
       '<p class="text-[10px] font-bold uppercase tracking-wide text-teal-800 mb-1"><i class="fas fa-heart mr-1"></i>Why you lead</p>' +
       '<h5 class="text-base font-bold text-slate-900 leading-snug mb-2">Your role as ' +
       label +
@@ -3223,16 +3223,37 @@
     );
   }
 
-  function wrapFamilyLeaderUnitBody(c, innerHtml) {
-    if (!isFamilyLeaderContext(c)) return innerHtml;
-    return (
-      '<div class="family-leader-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(240px,300px)] gap-4 lg:gap-6 items-start">' +
-      '<div class="family-leader-main min-w-0">' +
-      innerHtml +
-      '</div>' +
-      familyLeaderResponsibilitiesAside(c) +
-      '</div>'
-    );
+  function primaryFamilyLeaderContext(data) {
+    var leaders = leaderUnitContexts(data || dashboardData || {});
+    for (var i = 0; i < leaders.length; i++) {
+      if (isFamilyLeaderContext(leaders[i])) return leaders[i];
+    }
+    return null;
+  }
+
+  function mountFamilyLeaderGuidePanels(data) {
+    var familyCtx = primaryFamilyLeaderContext(data);
+    var desktop = $('family-leader-guide-column');
+    var mobile = $('family-leader-guide-mobile');
+    var html = familyCtx ? familyLeaderResponsibilitiesAside(familyCtx) : '';
+    if (desktop) {
+      if (html) {
+        desktop.innerHTML = html;
+        desktop.classList.remove('hidden');
+      } else {
+        desktop.innerHTML = '';
+        desktop.classList.add('hidden');
+      }
+    }
+    if (mobile) {
+      if (html) {
+        mobile.innerHTML = html;
+        mobile.classList.remove('hidden');
+      } else {
+        mobile.innerHTML = '';
+        mobile.classList.add('hidden');
+      }
+    }
   }
 
   function familyRosterAddPanelHtml(c) {
@@ -3804,6 +3825,7 @@
   function renderMyMembersTab(data) {
     var list = $('my-members-list');
     if (!list) return;
+    mountFamilyLeaderGuidePanels(data);
     var promote = canPromoteWorkersInHub(data);
     if (promote) {
       mountCoordinatorWorkersPanel();
@@ -3860,7 +3882,7 @@
             people.length +
             ' members</span></span></summary>' +
             '<div class="p-4 border-t border-slate-100">' +
-            wrapFamilyLeaderUnitBody(c, rosterBlock) +
+            rosterBlock +
             '</div></details>'
           );
         })
