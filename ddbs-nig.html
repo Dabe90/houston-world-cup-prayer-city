@@ -55,6 +55,10 @@
       align-items: center;
       justify-content: center;
     }
+    /* Signed-in visitors on the public homepage: no "Sign in" anywhere, show "My dashboard" instead */
+    body.ng-signed-in [data-ng-scroll-auth] { display: none !important; }
+    body:not(.ng-signed-in) [data-ng-dash-link] { display: none !important; }
+    body.ng-signed-in #site-top-nav a[href="#serve"] { display: none !important; }
     body.ddbs-on-dashboard #site-top-nav a[href="#serve"],
     body.ddbs-on-dashboard #site-top-nav [data-ng-scroll-auth],
     body.ddbs-on-dashboard #site-top-nav .md\:flex {
@@ -96,6 +100,9 @@
   <link rel="stylesheet" href="/css/nigeria-refresh.css?v=20261221e" />
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 overflow-x-hidden font-sans antialiased pb-[4.5rem] lg:pb-0">
+  <script>try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("firebase:authUser:")===0){var v=localStorage.getItem(k);if(v&&v!=="null"&&v.length>20){document.body.classList.add("ng-signed-in");break;}}}}catch(e){}</script>
+  <script src="/js/ng-session-hint.js?v=20261221a"></script>
+  <script>try{window.ngHasSession&&window.ngHasSession(function(y){if(y&&!document.body.classList.contains("ng-signed-out"))document.body.classList.add("ng-signed-in");});}catch(e){}</script>
   <p style="margin:0;padding:10px 16px;background:#7a4a32;color:#fff;font-weight:700;text-align:center;font-family:system-ui,sans-serif;">Dear Daughter Nigeria · prayercityhtx.com/ng</p>
 
   <div id="setup-banner" class="hidden max-w-lg mx-auto m-4 sm:m-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-slate-700 text-sm text-center shadow-card">
@@ -279,6 +286,7 @@
           <a href="/alive" class="ng-q ng-q-gold"><span class="ng-q-ico"><i class="fas fa-sun" aria-hidden="true"></i></span><b>Alive Hangout</b><small>12 June 2027</small></a>
           <a href="#gallery" class="ng-q ng-q-violet"><span class="ng-q-ico"><i class="fas fa-images" aria-hidden="true"></i></span><b>Gallery</b><small>See the moments</small></a>
           <button type="button" data-ng-scroll-auth class="ng-q ng-q-teal"><span class="ng-q-ico"><i class="fas fa-right-to-bracket" aria-hidden="true"></i></span><b>Sign in</b><small>Workers &amp; members</small></button>
+          <button type="button" data-ng-dash-link class="ng-q ng-q-teal"><span class="ng-q-ico"><i class="fas fa-house-user" aria-hidden="true"></i></span><b>My dashboard</b><small>You are signed in</small></button>
         </div>
       </section>
 
@@ -855,6 +863,7 @@
         <a href="#join" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-user-plus text-base" aria-hidden="true"></i><span>Join</span></a>
         <a href="#serve" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-shield-halved text-base" aria-hidden="true"></i><span>Serve</span></a>
         <button type="button" data-ng-scroll-auth class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600 w-full"><i class="fas fa-right-to-bracket text-base" aria-hidden="true"></i><span>Sign in</span></button>
+        <button type="button" data-ng-dash-link class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600 w-full"><i class="fas fa-house-user text-base" aria-hidden="true"></i><span>Dashboard</span></button>
       </div>
     </nav>
 
@@ -923,11 +932,11 @@
       window.__ngDomReady = true;
     });
   </script>
-  <script defer src="/js/nigeria-boot.js?v=20261221e"></script>
+  <script defer src="/js/nigeria-boot.js?v=20261221h"></script>
   <script defer src="/js/billion-countdown.js?v=20260713m"></script>
   <script defer src="/js/nigeria-units.js?v=20261221e"></script>
-  <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261221a"></script>
-  <script defer src="/js/ddbs-nigeria-programs.js?v=20261220a"></script>
+  <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261221b"></script>
+  <script defer src="/js/ddbs-nigeria-programs.js?v=20261221b"></script>
   <script defer src="/js/nigeria-gallery-manifest.js?v=20260713m"></script>
   <script defer src="/js/ddbs-nigeria-hero-billboard.js?v=20261220a"></script>
   <script defer src="/js/nigeria-landing.js?v=20261113c"></script>

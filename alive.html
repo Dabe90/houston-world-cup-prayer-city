@@ -471,5 +471,15 @@
   <script src="/js/vendor/firebase/firebase-functions-compat.js"></script>
   <script src="js/firebase-config.js?v=20260713m"></script>
   <script src="js/alive-hangout.js?v=20260921m"></script>
+  <script src="/js/ng-session-hint.js?v=20261221a"></script>
+  <script>
+    // Signed in on this device? "Nigeria hub" links go straight to the dashboard.
+    if (window.ngHasSession) {
+      window.ngHasSession(function (yes) {
+        if (!yes) return;
+        document.querySelectorAll('a[href="/ng"]').forEach(function (l) { l.href = '/ng-hub'; });
+      });
+    }
+  </script>
 </body>
 </html>

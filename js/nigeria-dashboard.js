@@ -91,9 +91,29 @@
     document.body.classList.toggle('ddbs-on-dashboard', !!show);
   }
 
+  function showLandingSignedIn() {
+    setAuthNavChrome(auth && auth.currentUser);
+    if ($('btn-signout')) $('btn-signout').classList.remove('hidden');
+    if ($('btn-open-dashboard')) $('btn-open-dashboard').classList.remove('hidden');
+    setHomepageNavVisible(false);
+    hide($('dash-shell'));
+    hide($('onboard-panel'));
+    hide($('auth-panel'));
+    hide($('not-eligible-panel'));
+    clearHubBootLoading();
+    setPublicLanding(true);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
   function goToPublicHomepage() {
     rememberHubView('landing');
     var url = window.location.pathname + '?landing=1';
+    // Signed in: switch to the homepage in place, so the session and dashboard stay loaded.
+    if (auth && auth.currentUser) {
+      try { window.history.pushState({ ngView: 'landing' }, '', url); } catch (e) {}
+      showLandingSignedIn();
+      return;
+    }
     window.location.href = url;
   }
 
@@ -105,11 +125,27 @@
     if (auth && auth.currentUser) {
       hide($('btn-open-dashboard'));
       setPublicLanding(false);
+      try { window.scrollTo(0, 0); } catch (e) {}
+      if (dashboardData) {
+        // Already loaded this visit: show it straight away.
+        renderDashboard(dashboardData);
+        return;
+      }
       document.documentElement.classList.add('ddbs-hub-boot-dash');
       show($('hub-boot-loading'));
       loadDashboard();
     }
   }
+
+  window.addEventListener('popstate', function () {
+    if (!auth || !auth.currentUser) return;
+    if (/[?&]landing=1(?:&|$)/.test(window.location.search || '')) {
+      rememberHubView('landing');
+      showLandingSignedIn();
+    } else {
+      goToDashboardFromLanding();
+    }
+  });
 
   function setAuthPanelStatus(msg, type) {
     var el = $('auth-panel-status');
@@ -148,6 +184,10 @@
 
   function setAuthNavChrome(user) {
     var signInBtns = document.querySelectorAll('[data-ng-scroll-auth]');
+    try {
+      document.body.classList.toggle('ng-signed-in', !!user);
+      document.body.classList.toggle('ng-signed-out', !user);
+    } catch (e) {}
     if (user) {
       if ($('btn-signout')) $('btn-signout').classList.remove('hidden');
       signInBtns.forEach(function (btn) {
@@ -5131,6 +5171,12 @@
         goToPublicHomepage();
       });
     }
+    document.querySelectorAll('[data-ng-dash-link]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        goToDashboardFromLanding();
+      });
+    });
     if ($('btn-open-dashboard')) {
       $('btn-open-dashboard').addEventListener('click', goToDashboardFromLanding);
     }

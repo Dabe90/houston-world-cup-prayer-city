@@ -400,12 +400,30 @@
     </div>
   </footer>
 
+  <script src="/js/ng-session-hint.js?v=20261221a"></script>
   <script>
     (function () {
       var q = location.search || '';
       if (/[?&](mode=signIn|oobCode=)/.test(q)) {
         location.replace('/ng-hub' + q + (location.hash || ''));
         return;
+      }
+      // Already signed in on this device: never ask again — "Sign in" becomes "My dashboard".
+      if (window.ngHasSession) {
+        window.ngHasSession(function (yes) {
+          if (!yes) return;
+          document.querySelectorAll('a[href="#signin"]').forEach(function (a) {
+            a.href = '/ng-hub';
+            a.textContent = 'My dashboard';
+          });
+          var box = document.querySelector('#signin .signin-box');
+          if (box) {
+            box.innerHTML =
+              '<div><h2 id="signin-h" class="serif">You are signed in</h2>' +
+              '<p class="note">Go straight to your dashboard to check in, see your unit and submit your monthly report.</p></div>' +
+              '<div class="help"><a class="pill pill-green btn-block" href="/ng-hub">Open my dashboard</a></div>';
+          }
+        });
       }
       function msg(t) { document.getElementById('msg').textContent = t; }
       function load(src) {

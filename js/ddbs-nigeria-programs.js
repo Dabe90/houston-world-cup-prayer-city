@@ -1,6 +1,6 @@
 /**
  * DDBS Nigeria ministry calendar (WAT). Mid-week Bible Study is every Wednesday.
- * 2027 dates mirror the annual rhythm; anniversary copy is adjusted (10th year).
+ * 2027 dates come from the corrected 2027 event calendar (see EVENTS_2027).
  */
 (function (global) {
   var YEAR = 2026;
@@ -168,32 +168,152 @@
   }
 
   var EVENTS_2026 = EVENTS.slice();
-  var EVENTS_2027 = cloneCalendarForYear(EVENTS_2026, 2027);
-
-  /** January 2027 — dates taken from published main flyers (not the 2026 template). */
-  function january2027SpecialsFromFlyers() {
-    function row(day, endDay, title, kind) {
-      return {
-        year: 2027,
-        month: 1,
-        day: day,
-        endDay: endDay || null,
-        title: title,
-        kind: kind || 'special',
-        dateKey: '2027-01-' + String(day).padStart(2, '0'),
-      };
-    }
-    return [
-      row(4, 9, 'Fasting and Prayer'),
-      row(4, 30, 'Jesus March Pre-Prayer'),
-      row(27, 31, '10th Year Anniversary: Bring Forth'),
-      row(30, null, 'Jesus March Nigeria'),
-    ];
+  /**
+   * 2027 calendar — from "January - December Event Calender 2027 (Corrected).pptx".
+   * Midweek Bible Study is every Wednesday; Holy Ghost Special Service is Friday and the
+   * Special Monthly Bible Study the Saturday after.
+   */
+  function y27(month, day, endDay, title, kind) {
+    return {
+      year: 2027,
+      month: month,
+      day: day,
+      endDay: endDay || null,
+      title: title,
+      kind: kind || 'special',
+      dateKey: '2027-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0'),
+    };
+  }
+  function m27(month, day, title) {
+    return y27(month, day, null, title, 'midweek');
   }
 
-  EVENTS_2027 = EVENTS_2027.filter(function (e) {
-    return !(e.year === 2027 && e.month === 1 && e.kind !== 'midweek');
-  }).concat(january2027SpecialsFromFlyers());
+  var EVENTS_2027 = [
+    // January
+    y27(1, 4, 9, 'Fasting and Prayer'),
+    y27(1, 4, 30, 'Jesus March Pre-Prayer'),
+    y27(1, 27, 31, '10th Year Anniversary: Bring Forth'),
+    y27(1, 30, null, 'Jesus March Nigeria'),
+    m27(1, 6, 'Thank You, Jesus'),
+    m27(1, 13, 'The Lord of Host'),
+    m27(1, 20, 'The Commander-in-Chief'),
+
+    // February
+    y27(2, 8, 13, 'Workers Fasting and Prayer'),
+    y27(2, 8, null, 'Baptismal Class begins'),
+    y27(2, 11, 14, 'Jeje Love: Abe Damilola and Moderators'),
+    y27(2, 11, null, 'Love can repair all things'),
+    y27(2, 12, null, 'Movie Night'),
+    y27(2, 13, null, 'Marriage Power Night – The Beautiful Marriage'),
+    y27(2, 14, null, 'Wisdom for successful Marriage'),
+    y27(2, 26, null, 'Holy Ghost Special Service – Holy Spirit'),
+    y27(2, 27, null, 'Special Monthly Bible Study: Holy Spirit in your Marriage'),
+    m27(2, 3, 'Christian Singles'),
+    m27(2, 10, 'Moderators: Jeje Love'),
+    m27(2, 17, 'Moderators Special Program'),
+    m27(2, 24, 'Kingdom Marriage'),
+
+    // March
+    y27(3, 8, 13, 'Workers Fasting and Prayer'),
+    y27(3, 11, 13, 'Marathon Prayer'),
+    y27(3, 26, null, 'Holy Ghost Special Service – The Spirit of Grace'),
+    y27(3, 27, null, 'Special Monthly Bible Study: Making of A Happy Home'),
+    m27(3, 3, 'Heroes of Faith: R. W. Schambach'),
+    m27(3, 10, 'Poverty is not a virtue'),
+    m27(3, 17, 'Moderators: Dealing with depression as a Christian Single'),
+    m27(3, 24, 'Just Believe'),
+
+    // April
+    y27(4, 5, 10, 'Workers Fasting and Prayer'),
+    y27(4, 23, null, 'Holy Ghost Special Service – Delivered'),
+    y27(4, 24, null, 'Special Monthly Bible Study: Bud, Love and Blossom'),
+    m27(4, 7, 'The Hope of Glory'),
+    m27(4, 14, 'Movie Night'),
+    m27(4, 21, 'Moderators: After the Honeymoon'),
+    m27(4, 28, 'Choir Special Program'),
+
+    // May
+    y27(5, 3, 8, 'Workers Fasting and Prayer'),
+    y27(5, 15, null, 'Baptismal Class Graduation'),
+    y27(5, 15, null, 'Bible Study Group Special program'),
+    y27(5, 28, null, 'Holy Ghost Special Service – The Lord of Host'),
+    y27(5, 29, null, 'Special Monthly Bible Study: How to hear the voice of God'),
+    m27(5, 5, 'Heroes of Faith: Archbishop Benson Idahosa'),
+    m27(5, 12, 'Prosperity is for You!'),
+    m27(5, 19, 'Moderators: Why are some Christians poor'),
+    m27(5, 26, 'Financial Riches in Christ!'),
+
+    // June
+    y27(6, 7, 12, 'Workers Fasting and Prayer'),
+    y27(6, 12, null, 'Dear Daughter Alive Hangout'),
+    y27(6, 25, null, 'Holy Ghost Special Service – Victory'),
+    y27(6, 26, null, 'Special Monthly Bible Study: How to hear the voice of God - 2'),
+    m27(6, 2, 'Praise Night'),
+    m27(6, 9, 'Movie Night'),
+    m27(6, 16, "Women's Conference: Influential Women"),
+    m27(6, 23, 'Testimony Night'),
+
+    // July
+    y27(7, 5, 10, 'Recharge Leadership Conference'),
+    y27(7, 17, null, 'COD Graduation'),
+    y27(7, 30, null, 'Special Prayer: In Whom my Soul is well pleased'),
+    y27(7, 31, null, 'Special Bible Study: Audacity of Faith'),
+    m27(7, 7, 'A New Man'),
+    m27(7, 14, 'Why Christian couples quarrel (Husband and wife teaching)'),
+    m27(7, 21, 'Moderators: Couples Game: How much do you know'),
+    m27(7, 28, 'Tech Conference/Biblical Financial Literacy'),
+
+    // August
+    y27(8, 9, 14, 'Workers Prayer and Fasting'),
+    y27(8, 15, null, 'Alive 5.0 Awards'),
+    y27(8, 27, null, 'Holy Ghost Special Service – God of all Flesh'),
+    y27(8, 28, null, 'Special Monthly Bible Study – Audacity of Faith 2'),
+    m27(8, 4, 'Help is on the Way!'),
+    m27(8, 11, 'Deliverer of the addict'),
+    m27(8, 18, 'Moderators: Post Partum in Men and Women'),
+    m27(8, 25, 'Can I marry her without having feelings for her?'),
+
+    // September
+    y27(9, 6, 11, 'Workers Prayer and Fasting'),
+    y27(9, 18, null, 'Fit for Christ [All States]'),
+    y27(9, 24, null, 'Holy Ghost Special Service: Unbeatable God'),
+    y27(9, 25, null, 'Special Monthly Bible Study: Audacity of Faith 3'),
+    m27(9, 1, 'Ultimate Solution: Praises'),
+    m27(9, 8, 'International Medical Conference'),
+    m27(9, 15, 'Fit for Christ'),
+    m27(9, 22, 'Moderators: How to deal with rejection/heartbreak?'),
+    m27(9, 29, 'Messiah of the world'),
+
+    // October
+    y27(10, 4, 9, 'Workers Prayer and Fasting'),
+    y27(10, 7, 9, 'Marathon Prayers'),
+    y27(10, 16, null, 'Medical Outreach'),
+    y27(10, 29, null, 'Holy Ghost Special Service: Anointed for Favour'),
+    y27(10, 30, null, 'Special Monthly Bible Study: Audacity of Faith 4'),
+    m27(10, 6, 'Water from the Rock'),
+    m27(10, 13, 'Manna from Heaven'),
+    m27(10, 20, 'Moderators: What to do when you like a sister'),
+    m27(10, 27, 'Multiplication by Thanksgiving'),
+
+    // November
+    y27(11, 8, 13, 'Workers Prayer and Fasting'),
+    y27(11, 26, null, 'Holy Ghost Special Service: The God who never fails'),
+    y27(11, 27, null, 'Special Monthly Bible Study: Victory by the Word'),
+    m27(11, 3, 'Arise and Shine'),
+    m27(11, 10, 'Unfailing Love of God'),
+    m27(11, 17, 'Moderators: Is Therapy bad for a Christian?'),
+    m27(11, 24, 'Courage for the weak'),
+
+    // December
+    y27(12, 6, 11, 'Dear Daughter Leadership Conference'),
+    y27(12, 22, null, 'Christmas Carol: Everlasting Father!'),
+    y27(12, 24, null, 'Holy Ghost Special Service: Harvest time'),
+    y27(12, 25, null, 'Special Monthly Bible Study: Ask Dad'),
+    m27(12, 1, 'Heroes of Faith: Reverend Uma Ukpai'),
+    m27(12, 8, 'Giver of Good gifts'),
+    m27(12, 15, 'Moderators: Disappointed in God?'),
+    m27(12, 29, 'Workers party'),
+  ];
 
   EVENTS = EVENTS_2026.concat(EVENTS_2027);
 
