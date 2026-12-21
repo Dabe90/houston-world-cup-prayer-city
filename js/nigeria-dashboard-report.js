@@ -77,7 +77,7 @@
       '<section class="bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden" id="notes-intel-section">' +
       '<div class="bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-3 text-white flex items-center gap-2">' +
       '<button type="button" id="notes-section-toggle" class="flex-1 min-w-0 text-left flex items-center justify-between gap-3" aria-expanded="true" aria-controls="notes-section-body">' +
-      '<h2 class="font-semibold text-sm flex items-center gap-2"><i class="fas fa-wand-magic-sparkles"></i> Meeting notes intelligence</h2>' +
+      '<h2 class="font-semibold text-sm flex items-center gap-2"><i class="fas fa-clipboard-list"></i> Summary of meeting notes</h2>' +
       '<i id="notes-section-chevron" class="fas fa-chevron-down text-sm transition-transform rotate-180"></i></button>' +
       '<button type="button" id="btn-summarize-notes" class="shrink-0 text-xs font-semibold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg">Refresh summary</button></div>' +
       '<div id="notes-section-body" class="border-t border-emerald-100">' +
@@ -487,7 +487,7 @@
               if (statusEl) {
                 statusEl.textContent =
                   res.data && res.data.aiUsed
-                    ? 'AI summary generated — review and edit before submitting.'
+                    ? 'Summary ready — review and edit before submitting.'
                     : 'Summary generated from meeting notes.';
               }
               lastSummaryKey = cacheKey;
@@ -495,7 +495,7 @@
             })
             .catch(function () {
               if (summaryEl) summaryEl.value = summarizeNotesLocally(entries, label, period);
-              if (statusEl) statusEl.textContent = 'Local summary generated (AI unavailable).';
+              if (statusEl) statusEl.textContent = 'Summary ready — review and edit before submitting.';
               lastSummaryKey = cacheKey;
               if (window.MonthlyUnitReport) MonthlyUnitReport.updatePreview();
             });

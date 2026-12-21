@@ -2293,7 +2293,7 @@
       '<div class="flex flex-wrap gap-2 mt-2 vision-edit-actions' +
       (alreadyShared ? ' hidden' : '') +
       '">' +
-      '<button type="button" class="btn-generate-vision text-xs font-semibold rounded-lg bg-brand text-white px-3 py-2 hover:bg-brand-light"><i class="fas fa-wand-magic-sparkles mr-1"></i>Create my plan</button>' +
+      '<button type="button" class="btn-generate-vision text-xs font-semibold rounded-lg bg-brand text-white px-3 py-2 hover:bg-brand-light"><i class="fas fa-lightbulb mr-1"></i>Create my plan</button>' +
       '</div>' +
       '<p class="vision-status text-xs mt-2 ' +
       (alreadyShared ? 'text-emerald-700 font-medium' : 'text-slate-500') +
@@ -2668,7 +2668,7 @@
           renderView();
           if (statusEl) {
             statusEl.textContent =
-              'Plan ready — review or Edit wording, then Save & share. Trying a richer AI plan briefly…';
+              'Plan ready — review or Edit wording, then Save & share.';
           }
           genBtn.disabled = true;
           callableVision('generateNigeriaUnitVision', 20000)({ unitId: unitId, visionText: visionText })
@@ -2681,7 +2681,7 @@
                 } catch (ignore2) {}
                 renderView();
                 if (statusEl) {
-                  statusEl.textContent = 'AI plan ready — review it, then Save & share with your team.';
+                  statusEl.textContent = 'Your plan is ready — review it, then Save & share with your team.';
                 }
               } else if (statusEl) {
                 statusEl.textContent = 'Plan ready — review or Edit wording, then Save & share with your team.';
@@ -2968,20 +2968,36 @@
                   ' · in ' +
                   formatCountdown(c.nextMeeting.startIso)
                 : 'No upcoming meeting';
+              var openNow = c.checkInOpen && c.alreadyCheckedIn !== true;
+              var done = c.alreadyCheckedIn === true;
               return (
-                '<div class="rounded-xl border border-slate-100 p-3 flex justify-between gap-3">' +
-                '<div><p class="font-semibold text-slate-900">' +
-                c.unitLabel +
-                '</p><p class="text-xs text-slate-500">' +
-                sched +
-                '</p></div>' +
-                '<p class="text-xs text-brand font-medium text-right shrink-0">' +
-                next +
-                '</p></div>'
+                '<button type="button" class="home-meeting-row' + (openNow ? ' is-open' : '') + '" data-goto-unit="' +
+                escapeHtml(c.unitId) + '">' +
+                '<span class="hm-main"><span class="hm-unit">' + escapeHtml(c.unitLabel) + '</span>' +
+                '<span class="hm-sched">' + sched + '</span>' +
+                '<span class="hm-next"><i class="fas fa-calendar-day" aria-hidden="true"></i> ' + next + '</span></span>' +
+                (openNow
+                  ? '<span class="hm-badge hm-badge-open">Check in now</span>'
+                  : done
+                  ? '<span class="hm-badge hm-badge-done"><i class="fas fa-check" aria-hidden="true"></i> Checked in</span>'
+                  : '<span class="hm-chev" aria-hidden="true"><i class="fas fa-chevron-right"></i></span>') +
+                '</button>'
               );
             })
             .join('')
         : '<p class="text-slate-500 text-sm">Add units in your profile.</p>';
+      meetings.querySelectorAll('[data-goto-unit]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-goto-unit');
+          switchTab('units');
+          setTimeout(function () {
+            var card = document.querySelector('#units-cards [data-unit-id="' + id + '"]');
+            if (!card) return;
+            if (card.tagName === 'DETAILS') card.open = true;
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        });
+      });
     }
   }
 
@@ -3978,6 +3994,15 @@
     });
   }
 
+  function unitSubSection(title, icon, inner) {
+    if (!inner) return '';
+    return (
+      '<details class="unit-sub"><summary><i class="fas ' + icon + '" aria-hidden="true"></i><span>' + title +
+      '</span><i class="fas fa-chevron-down unit-sub-chev" aria-hidden="true"></i></summary><div class="unit-sub-body">' +
+      inner + '</div></details>'
+    );
+  }
+
   function renderUnitsTab(data) {
     var wrap = $('units-cards');
     if (!wrap) return;
@@ -4041,9 +4066,9 @@
           absencePanelHtml(c) +
           lastMeetingDigestHtml(c, uid) +
           leaderHint +
-          visionPanelHtml(c) +
+          unitSubSection('Vision board', 'fa-bullseye', visionPanelHtml(c)) +
           teamActionsPanelHtml(c.teamOpenActions) +
-          notesHtml(unitMeetings, defaultKey);
+          unitSubSection('Meeting notes', 'fa-pen-to-square', notesHtml(unitMeetings, defaultKey));
 
         var roleBadge =
           '<span class="text-xs font-semibold rounded-full px-2 py-1 ' +

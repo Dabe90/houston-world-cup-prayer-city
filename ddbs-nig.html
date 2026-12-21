@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#008751" />
+  <meta name="theme-color" content="#d6336c" />
   <link rel="icon" type="image/png" href="/images/favicon.png" />
   <title>DDBS Nigeria — Dear Daughter Bible Study Group</title>
   <link rel="canonical" href="https://prayercityhtx.com/ng" />
@@ -21,11 +21,13 @@
   <meta name="twitter:image" content="https://prayercityhtx.com/images/ddbs-nigeria/who-we-are-jesus-march.png" />
   <meta name="description" content="Dear Daughter Bible Study Group Nigeria: global light since 2017, Jesus March, and the undiluted Word for the nations." />
   <link rel="stylesheet" href="/css/site-readable.css?v=20261113c" />
-  <link rel="stylesheet" href="/css/nigeria-landing.css?v=20261230g" />
+  <link rel="stylesheet" href="/css/nigeria-landing.css?v=20261220v6" />
+  <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script async src="/js/visit-beacon.js?v=20261113c"></script>
   <link rel="stylesheet" href="/css/tailwind-ng.css?v=20261103p" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="/css/mobile.css?v=20260915b" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="/css/billion-countdown.css?v=20260713m" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="/css/billion-countdown.css?v=20261220v6" media="print" onload="this.media='all'" />
   <noscript>
     <link rel="stylesheet" href="/css/tailwind-ng.css?v=20261103p" />
   </noscript>
@@ -40,8 +42,8 @@
     body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #1e293b; background: #f1f5f9; }
     .app-shell { min-height: calc(100vh - 4rem); }
     .sidebar-sticky { position: sticky; top: 3.75rem; max-height: calc(100vh - 4.5rem); overflow-y: auto; }
-    .tab-btn.active { background: #008751; color: #fff; border-color: #008751; }
-    #hero-billboard { background: #0f3d5c; color: #fff; min-height: 220px; }
+    .tab-btn.active { background: #d6336c; color: #fff; border-color: #d6336c; }
+    #hero-billboard { background: #1f2433; color: #fff; min-height: 220px; }
     .ng-reveal { opacity: 1; transform: none; }
   </style>
   <style>
@@ -85,28 +87,30 @@
       width: 28px;
       height: 28px;
       border: 3px solid #cbd5e1;
-      border-top-color: #008751;
+      border-top-color: #d6336c;
       border-radius: 50%;
       animation: ng-boot-spin 0.8s linear infinite;
     }
     @keyframes ng-boot-spin { to { transform: rotate(360deg); } }
   </style>
+  <link rel="stylesheet" href="/css/nigeria-refresh.css?v=20261220v7" />
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 overflow-x-hidden font-sans antialiased pb-[4.5rem] lg:pb-0">
-  <p style="margin:0;padding:10px 16px;background:#008751;color:#fff;font-weight:700;text-align:center;font-family:system-ui,sans-serif;">Dear Daughter Nigeria · prayercityhtx.com/ng</p>
+  <p style="margin:0;padding:10px 16px;background:#d6336c;color:#fff;font-weight:700;text-align:center;font-family:system-ui,sans-serif;">Dear Daughter Nigeria · prayercityhtx.com/ng</p>
 
   <div id="setup-banner" class="hidden max-w-lg mx-auto m-4 sm:m-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-slate-700 text-sm text-center shadow-card">
     <p class="font-semibold text-slate-900"><i class="fas fa-wifi text-slate-400 mr-1.5"></i>Having trouble loading sign-in?</p>
     <p class="mt-2 text-slate-600 leading-relaxed">Try refreshing, switch Wi‑Fi or mobile data, or open this page again in a moment. You can still browse programs below — or message us on Instagram <a href="https://www.instagram.com/deardaughter_bs" class="underline font-medium text-brand">@deardaughter_bs</a>.</p>
   </div>
 
+  <div class="ng-progress" aria-hidden="true"><span id="ng-progress-bar"></span></div>
   <div id="app-main">
 
     <!-- Nav -->
     <nav id="site-top-nav" class="ng-nav sticky top-0 z-50">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-14 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <a href="/" class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-ng-green flex items-center justify-center text-white text-xs font-bold shrink-0" title="Prayer City">DD</a>
+          <a href="/" class="ng-logo" title="Prayer City"><img src="/images/dear-daughter-logo.png" alt="Dear Daughter Bible Study" width="44" height="44" /></a>
           <div class="min-w-0">
             <p class="font-semibold text-slate-900 text-sm leading-tight truncate">Dear Daughter Nigeria</p>
             <p class="text-[10px] text-ng-green font-medium hidden sm:block">Bible Study Group</p>
@@ -137,7 +141,7 @@
       <div class="ng-boot-spinner" aria-hidden="true"></div>
       <p style="margin:0;font-weight:700;text-align:center;">Loading your dashboard…</p>
       <p style="margin:0;font-size:0.85rem;color:#475569;text-align:center;line-height:1.45;">If this stays stuck, the homepage is still behind this card.</p>
-      <a href="/ng?landing=1" style="display:inline-block;margin-top:4px;padding:10px 16px;border-radius:9999px;background:#008751;color:#fff;font-weight:700;text-decoration:none;">Show homepage</a>
+      <a href="/ng?landing=1" style="display:inline-block;margin-top:4px;padding:10px 16px;border-radius:9999px;background:#d6336c;color:#fff;font-weight:700;text-decoration:none;">Show homepage</a>
     </div>
 
     <section id="auth-panel" class="hidden max-w-md mx-auto px-4 py-5 sm:py-6 w-full">
@@ -213,7 +217,6 @@
       </div>
     </section>
 
-    <div id="landing-billion-countdown"></div>
 
     <header id="hero-billboard" class="relative overflow-hidden text-white bg-brand" aria-roledescription="carousel" aria-label="DDBS Nigeria highlights">
       <div class="hero-billboard-viewport">
@@ -221,11 +224,11 @@
           <article class="hero-slide hero-slide-welcome" aria-label="Welcome">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 py-6 h-full flex items-center">
               <div class="min-w-0 w-full">
-                <p class="uppercase text-xs mb-2" style="color:#c9a227;font-weight:700;letter-spacing:0.12em;">Dear Daughter Bible Study Group · Nigeria</p>
+                <p class="uppercase text-xs mb-2" style="color:#e2a63b;font-weight:700;letter-spacing:0.12em;">Dear Daughter Bible Study Group · Nigeria</p>
                 <h1 class="text-xl sm:text-2xl font-semibold leading-tight mb-2">Teaching the undiluted Word of God to all nations</h1>
                 <p class="text-sm sm:text-base mb-3 max-w-2xl leading-relaxed">A warm, global family on mission for one billion souls for Christ by December 31, 2030.</p>
                 <p>
-                  <a href="#serve" style="display:inline-block;padding:10px 16px;border-radius:9999px;background:#fff;color:#0f3d5c;font-weight:700;text-decoration:none;">Join the Kingdom Workforce</a>
+                  <a href="#serve" style="display:inline-block;padding:10px 16px;border-radius:9999px;background:#fff;color:#1f2433;font-weight:700;text-decoration:none;">Join the Kingdom Workforce</a>
                   <a href="#join" style="display:inline-block;margin-left:8px;padding:10px 16px;border-radius:9999px;border:1px solid rgba(255,255,255,0.45);color:#fff;font-weight:700;text-decoration:none;">Join the family</a>
                 </p>
               </div>
@@ -244,8 +247,40 @@
         </button>
       </div>
     </header>
+    <section id="ng-hero" class="ngh" aria-labelledby="ngh-title">
+      <div class="ngh-inner">
+        <div class="ngh-copy">
+          <p class="ngh-pill">Dear Daughter Bible Study Group, Nigeria</p>
+          <p class="ngh-live"><span class="ngh-dot" aria-hidden="true"></span>Mid-week Bible Study every Wednesday</p>
+          <h1 id="ngh-title"><span class="ngh-light">Teaching the undiluted</span> Word of God to all nations</h1>
+          <p class="ngh-lead">A warm, global family of women and young people on mission for one billion souls for Christ. Come as you are, grow in the Word, find your place to serve.</p>
+          <div class="ngh-cta">
+            <a class="ngb ngb-primary" href="#join"><i class="fas fa-user-plus" aria-hidden="true"></i> Join the family</a>
+            <a class="ngb ngb-light" href="#serve"><i class="fas fa-shield-halved" aria-hidden="true"></i> Serve on a unit</a>
+          </div>
+          <div class="ngh-count"><div id="landing-billion-countdown"></div></div>
+        </div>
+        <div class="ngh-art">
+          <div class="ngh-photo"><img src="/images/ddbs-nigeria/who-we-are-jesus-march.png" alt="A Dear Daughter member holding a Jesus March sign on a Nigerian street" width="766" height="1024" fetchpriority="high" /></div>
+          <a class="ngh-float ngh-float-event" href="/alive"><span class="ngh-float-ico"><i class="fas fa-sun" aria-hidden="true"></i></span><span><small>Save the date</small><b>Alive Hangout</b><em>12 June 2027</em></span></a>
+        </div>
+      </div>
+    </section>
+
 
     <div id="ng-public-landing">
+
+      <!-- Quick links: the six things visitors come here to do -->
+      <section class="ng-quick" aria-label="Quick links">
+        <div class="ng-quick-inner">
+          <a href="#programs" class="ng-q ng-q-green"><span class="ng-q-ico"><i class="fas fa-calendar-days" aria-hidden="true"></i></span><b>Programs</b><small>What&apos;s coming up</small></a>
+          <a href="#join" class="ng-q ng-q-rose"><span class="ng-q-ico"><i class="fas fa-user-plus" aria-hidden="true"></i></span><b>Join us</b><small>Become a member</small></a>
+          <a href="#serve" class="ng-q ng-q-navy"><span class="ng-q-ico"><i class="fas fa-shield-halved" aria-hidden="true"></i></span><b>Serve</b><small>Kingdom Workforce</small></a>
+          <a href="/alive" class="ng-q ng-q-gold"><span class="ng-q-ico"><i class="fas fa-sun" aria-hidden="true"></i></span><b>Alive Hangout</b><small>12 June 2027</small></a>
+          <a href="#gallery" class="ng-q ng-q-violet"><span class="ng-q-ico"><i class="fas fa-images" aria-hidden="true"></i></span><b>Gallery</b><small>See the moments</small></a>
+          <button type="button" data-ng-scroll-auth class="ng-q ng-q-teal"><span class="ng-q-ico"><i class="fas fa-right-to-bracket" aria-hidden="true"></i></span><b>Sign in</b><small>Workers &amp; members</small></button>
+        </div>
+      </section>
 
       <section id="getting-started" class="bg-gradient-to-b from-white to-slate-50 border-b border-slate-100 py-8 sm:py-10">
         <div class="max-w-3xl mx-auto px-4 sm:px-6">
@@ -652,7 +687,7 @@
                 <p id="sidebar-upload-status" class="text-xs text-slate-400 mt-1 min-h-[1rem]"></p>
               </div>
             </div>
-            <details class="dash-profile-more" open>
+            <details class="dash-profile-more" id="dash-profile-more" open>
               <summary class="sm:hidden">Units &amp; profile</summary>
               <div class="pt-1 space-y-3">
                 <div>
@@ -779,6 +814,20 @@
       </div>
     </div>
 
+    <section class="ng-hello" aria-labelledby="ng-hello-title">
+      <div class="ng-hello-card">
+        <div class="ng-hello-note">
+          <p class="ng-hello-app"><span></span><span></span><span></span></p>
+          <h2 id="ng-hello-title">Say hello 👋</h2>
+          <p>Questions, prayer requests, or just want to know more? Send us a message and someone from the family will reply.</p>
+        </div>
+        <div class="ng-hello-actions">
+          <a class="ng-app" href="https://www.instagram.com/deardaughter_bs" target="_blank" rel="noopener"><span class="ng-app-ico ng-app-ig"><i class="fab fa-instagram" aria-hidden="true"></i></span><span><b>Instagram</b><small>@deardaughter_bs</small></span></a>
+          <a class="ng-app" href="mailto:ddbs.htx@gmail.com"><span class="ng-app-ico ng-app-mail"><i class="fas fa-envelope" aria-hidden="true"></i></span><span><b>Email</b><small>ddbs.htx@gmail.com</small></span></a>
+        </div>
+      </div>
+    </section>
+
     <footer class="py-10 text-center text-xs text-slate-500 border-t border-slate-200/80 bg-white/60">
       <p class="font-medium text-slate-600">Dear Daughter Bible Study Group Nigeria</p>
       <p class="mt-2">
@@ -790,9 +839,8 @@
     </footer>
 
     <nav id="ng-mobile-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(15,61,92,0.06)]" aria-label="Quick navigation">
-      <div class="grid grid-cols-6 max-w-lg mx-auto">
+      <div class="grid grid-cols-5 max-w-lg mx-auto">
         <a href="/alive" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-sun text-base" aria-hidden="true"></i><span>Alive</span></a>
-        <a href="#getting-started" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-compass text-base" aria-hidden="true"></i><span>Start</span></a>
         <a href="#programs" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-calendar-days text-base" aria-hidden="true"></i><span>Programs</span></a>
         <a href="#join" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-user-plus text-base" aria-hidden="true"></i><span>Join</span></a>
         <a href="#serve" class="ng-mobile-nav-link flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-slate-600"><i class="fas fa-shield-halved text-base" aria-hidden="true"></i><span>Serve</span></a>
@@ -865,7 +913,7 @@
       window.__ngDomReady = true;
     });
   </script>
-  <script defer src="/js/nigeria-boot.js?v=20261230g"></script>
+  <script defer src="/js/nigeria-boot.js?v=20261220v5"></script>
   <script defer src="/js/billion-countdown.js?v=20260713m"></script>
   <script defer src="/js/nigeria-units.js?v=20261230d"></script>
   <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261201c"></script>
@@ -884,6 +932,40 @@
       }
     }
     });
+  </script>
+  <script>
+  /* Nav polish: highlight the section in view; add a shadow once the page scrolls. Cosmetic only. */
+  (function () {
+    try {
+      var nav = document.getElementById('site-top-nav');
+      var links = [].slice.call(document.querySelectorAll('#site-top-nav a[href^="#"], #ng-mobile-nav a[href^="#"]'));
+      var map = {};
+      links.forEach(function (a) { var id = a.getAttribute('href').slice(1); (map[id] = map[id] || []).push(a); });
+      function onScroll() { if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 8); }
+      onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+      var ids = Object.keys(map).filter(function (id) { return document.getElementById(id); });
+      var ticking = false;
+      function spy() {
+        ticking = false;
+        var cur = null, line = window.innerHeight * 0.4;
+        ids.forEach(function (id) { var r = document.getElementById(id).getBoundingClientRect(); if (r.top <= line && r.bottom > line) cur = id; });
+        links.forEach(function (a) { a.classList.remove('is-active'); });
+        if (cur) map[cur].forEach(function (a) { a.classList.add('is-active'); });
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+      spy();
+    } catch (e) {}
+  })();
+  </script>
+  <script>
+  /* Phones: start with the profile details folded so the dashboard tabs are on the first screen */
+  (function () { try { var d = document.getElementById('dash-profile-more'); if (d && window.matchMedia('(max-width: 1023px)').matches) d.removeAttribute('open'); } catch (e) {} })();
+  </script>
+  <script>
+  /* Thin reading-progress line at the top of the page (cosmetic). */
+  (function () { try { var bar = document.getElementById('ng-progress-bar'); if (!bar) return; var t = false;
+    function upd() { t = false; var h = document.documentElement; var max = h.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')'; }
+    addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(upd); } }, { passive: true }); upd(); } catch (e) {} })();
   </script>
 </body>
 </html>
