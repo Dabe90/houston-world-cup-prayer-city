@@ -595,6 +595,8 @@
       hasProfile: true,
       eligible: true,
       isSuperUser: isSuperUser,
+      canPromoteWorkers:
+        isSuperUser || workforceAccessLocal(profile, isSuperUser).canApprove,
       canViewMemberSignups: canViewMemberSignupsLocal(profile, isSuperUser),
       workforceAccess: workforceAccessLocal(profile, isSuperUser),
       profile: Object.assign({}, profile, { units: units, unitIds: unitIds }),
@@ -998,11 +1000,21 @@
     }
   }
 
+  function canPromoteWorkersInHub(data) {
+    if (!data) return false;
+    if (data.isSuperUser) return true;
+    if (data.canPromoteWorkers) return true;
+    return !!(data.workforceAccess && data.workforceAccess.canApprove);
+  }
+
+  function isGroupUnitId(unitId) {
+    return /^group[1-6]$/.test(String(unitId || ''));
+  }
+
   function leaderUnitContexts(data) {
-    // Super users: show units they lead / are on, plus Group browse cards.
-    // Do NOT treat every membership as a My members section (that flooded the tab).
+    // Leaders see their units; coordinators see Group 1–6 browse cards too.
     return (data && data.unitContexts ? data.unitContexts : []).filter(function (c) {
-      if (c.browseOnly) return data && data.isSuperUser === true;
+      if (c.browseOnly) return canPromoteWorkersInHub(data);
       return c.isLeaderView === true || c.role === 'leader';
     });
   }
@@ -1011,7 +1023,7 @@
     var btn = $('tab-btn-my-members');
     if (!btn) return;
     var leaders = leaderUnitContexts(data);
-    if (leaders.length || (data && data.isSuperUser)) {
+    if (leaders.length || canPromoteWorkersInHub(data)) {
       btn.classList.remove('hidden');
     } else {
       btn.classList.add('hidden');
@@ -2955,7 +2967,7 @@
     return '<span class="text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-700">On track</span>';
   }
 
-  function rosterManageControls(c, m, isSuperUser) {
+  function rosterManageControls(c, m, isSuperUser, canPromoteWorkers) {
     if (m.pendingWorkforce) {
       var statusLabel =
         m.workforceStatus === 'approved'
@@ -2969,7 +2981,10 @@
         '. They appear here after they complete their hub profile.</p>'
       );
     }
-    var canManage = isSuperUser || c.role === 'leader';
+    var canManage =
+      isSuperUser ||
+      c.role === 'leader' ||
+      (canPromoteWorkers && isGroupUnitId(c.unitId));
     if (!canManage) return '';
     if (!isSuperUser && m.role === 'leader') return '';
     var attrs =
@@ -3153,7 +3168,7 @@
     return [];
   }
 
-  function teamRosterHtml(c, isSuperUser) {
+  function teamRosterHtml(c, isSuperUser, canPromoteWorkers) {
     var roster = rosterList(c);
     if (!c.isLeaderView || !roster.length) return '';
     var atRisk = roster.filter(function (m) {
@@ -3207,7 +3222,7 @@
             ? '<p class="text-[11px] text-red-700 font-medium mt-1"><i class="fas fa-triangle-exclamation mr-1"></i>Withdrawal reached — you may remove them from the WhatsApp group.</p>'
             : '') +
           memberCheckInsHtml(m) +
-          rosterManageControls(c, m, isSuperUser) +
+          rosterManageControls(c, m, isSuperUser, canPromoteWorkers) +
           '</div>' +
           (wa
             ? '<a href="' +
@@ -3280,7 +3295,11 @@
     function paintRosters() {
       list.innerHTML = leaders
         .map(function (c, i) {
-          var rosterBlock = teamRosterHtml(c, data.isSuperUser === true);
+          var rosterBlock = teamRosterHtml(
+            c,
+            data.isSuperUser === true,
+            canPromoteWorkersInHub(data)
+          );
           if (!rosterBlock) {
             rosterBlock =
               '<p class="text-xs text-slate-500">No members listed for this unit yet.</p>';

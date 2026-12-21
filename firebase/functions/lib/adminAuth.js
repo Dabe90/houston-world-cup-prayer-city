@@ -10,6 +10,23 @@ const DIGEST_ADMIN_EMAILS = new Set([
 /** Coordinators — full access to ops tools and preview all regional dashboards. */
 const SUPER_USER_EMAILS = DIGEST_ADMIN_EMAILS;
 
+/**
+ * Can open the Nigeria hub “all unit reports” overview (every group’s submitted reports).
+ * Includes super users plus designated Nigeria leaders.
+ */
+const NIGERIA_REPORT_OVERVIEW_EMAILS = new Set([
+  ...SUPER_USER_EMAILS,
+  'lizojenor1@gmail.com',
+  'oluwadasolamiegbewunmi@gmail.com',
+]);
+
+/** May promote workers to unit leaders across Groups 1–6 (Workers Coordinator authority). */
+const WORKERS_COORDINATOR_LEADER_EMAILS = new Set([
+  ...SUPER_USER_EMAILS,
+  'oluwadasolamiegbewunmi@gmail.com',
+  'lizojenor1@gmail.com',
+]);
+
 function normalizeEmail(email) {
   return String(email || '')
     .trim()
@@ -22,6 +39,10 @@ function isDigestAdminEmail(email) {
 
 function isSuperUserEmail(email) {
   return SUPER_USER_EMAILS.has(normalizeEmail(email));
+}
+
+function canViewAllNigeriaUnitReports(email) {
+  return NIGERIA_REPORT_OVERVIEW_EMAILS.has(normalizeEmail(email));
 }
 
 /** @param {import('firebase-functions/v2/https').CallableRequest} request */
@@ -48,12 +69,20 @@ function assertSuperUser(request) {
   return email;
 }
 
+function isWorkersCoordinatorLeaderEmail(email) {
+  return WORKERS_COORDINATOR_LEADER_EMAILS.has(normalizeEmail(email));
+}
+
 module.exports = {
   DIGEST_ADMIN_EMAILS,
   SUPER_USER_EMAILS,
+  NIGERIA_REPORT_OVERVIEW_EMAILS,
+  WORKERS_COORDINATOR_LEADER_EMAILS,
   normalizeEmail,
   isDigestAdminEmail,
   isSuperUserEmail,
+  isWorkersCoordinatorLeaderEmail,
+  canViewAllNigeriaUnitReports,
   assertDigestAdmin,
   assertSuperUser,
 };

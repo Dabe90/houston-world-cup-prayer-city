@@ -6,6 +6,7 @@ const { z } = require('zod');
 const admin = require('firebase-admin');
 const {
   isSuperUserEmail,
+  isWorkersCoordinatorLeaderEmail,
   normalizeEmail,
   canViewAllNigeriaUnitReports,
   NIGERIA_REPORT_OVERVIEW_EMAILS,
@@ -158,17 +159,18 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-function isWorkersCoordinatorLeader(profile, isSuperUser) {
+function isWorkersCoordinatorLeader(profile, isSuperUser, email) {
   if (isSuperUser) return true;
+  if (isWorkersCoordinatorLeaderEmail(email)) return true;
   return isLeaderOfUnit(profile, WORKERS_COORDINATOR_UNIT_ID, false);
 }
 
 /** Kingdom Workforce tab: Workers Coordinator leaders (and superusers) only. */
-function workforceAccessForProfile(profile, isSuperUser) {
+function workforceAccessForProfile(profile, isSuperUser, email) {
   if (isSuperUser) {
     return { canView: true, canApprove: true, leaderUnitIds: null };
   }
-  if (isWorkersCoordinatorLeader(profile, false)) {
+  if (isWorkersCoordinatorLeader(profile, false, email)) {
     return { canView: true, canApprove: true, leaderUnitIds: null };
   }
   return { canView: false, canApprove: false, leaderUnitIds: [] };
@@ -323,6 +325,22 @@ function normalizeProfileUnits(profile) {
 function isLeaderOfUnit(profile, unitId, isSuperUser) {
   if (isSuperUser) return true;
   return normalizeProfileUnits(profile).some((u) => u.unitId === unitId && u.role === 'leader');
+}
+
+function isGroupUnitId(unitId) {
+  return /^group[1-6]$/.test(String(unitId || ''));
+}
+
+/** Workers Coordinator leaders (and superusers) may manage Group 1–6 rosters. */
+function canManageUnitRoster(profile, unitId, isSuperUser, email) {
+  if (isSuperUser) return true;
+  if (isLeaderOfUnit(profile, unitId, false)) return true;
+  if (isGroupUnitId(unitId) && isWorkersCoordinatorLeader(profile, false, email)) return true;
+  return false;
+}
+
+function canPromoteWorkersForProfile(profile, isSuperUser, email) {
+  return isSuperUser === true || isWorkersCoordinatorLeader(profile, false, email);
 }
 
 function canViewMemberSignups(profile, isSuperUser) {
@@ -1290,9 +1308,11 @@ const setNigeriaMemberRole = onCall(async (request) => {
   const callerProfile = callerSnap.exists ? callerSnap.data() : null;
   const isSuper =
     access.isSuperUser === true || (callerProfile && callerProfile.isSuperUser === true);
-  const callerIsLeader = isLeaderOfUnit(callerProfile, unitId, isSuper);
-  if (!isSuper && !callerIsLeader) {
-    throw new HttpsError('permission-denied', 'Only unit leaders or coordinators can manage members.');
+  if (!canManageUnitRoster(callerProfile, unitId, isSuper, access.email)) {
+    throw new HttpsError(
+      'permission-denied',
+      'Only unit leaders or Workers Coordinators can manage members in this unit.'
+    );
   }
 
   const targetSnap = await db.collection('nigeria_volunteers').doc(targetUid).get();
@@ -1793,10 +1813,10 @@ const getNigeriaDashboard = onCall(
     });
   }
 
-  // Super users who are not enrolled on a Group still need to see that Group's
-  // roster (e.g. after greenlighting a Group 2 worker). Only Groups 1–6 — not
-  // every ministry unit. Rosters load lazily via getNigeriaMyMembersRosters.
-  if (isSuperUser) {
+  // Super users / Workers Coordinators who are not on a Group still need rosters
+  // for Groups 1–6 (promote workers to unit leaders). Loaded via getNigeriaMyMembersRosters.
+  const canPromoteWorkers = canPromoteWorkersForProfile(profile, isSuperUser, access.email);
+  if (canPromoteWorkers) {
     const seen = new Set(unitContexts.map((c) => c.unitId));
     const groupUnits = NIGERIA_UNITS.filter((u) => /^group[1-6]$/.test(u.id) && !seen.has(u.id));
     for (const unit of groupUnits) {
@@ -1880,9 +1900,10 @@ const getNigeriaDashboard = onCall(
     hasProfile: true,
     eligible: true,
     isSuperUser,
+    canPromoteWorkers,
     canViewAllUnitReports: canViewAllNigeriaUnitReports(access.email || profile.email),
     canViewMemberSignups: canViewMemberSignups(profile, isSuperUser),
-    workforceAccess: workforceAccessForProfile(profile, isSuperUser),
+    workforceAccess: workforceAccessForProfile(profile, isSuperUser, access.email),
     profile: {
       ...profile,
       units: profileUnits,
@@ -1913,13 +1934,14 @@ const getNigeriaMyMembersRosters = onCall(
     const profile = profileSnap.data();
     const profileUnits = normalizeProfileUnits(profile);
     const isSuperUser = access.isSuperUser === true || profile.isSuperUser === true;
+    const canPromoteWorkers = canPromoteWorkersForProfile(profile, isSuperUser, access.email);
     const now = new Date();
 
     const unitIds = new Set();
     profileUnits.forEach((m) => {
-      if (m.role === 'leader' || isSuperUser) unitIds.add(m.unitId);
+      if (m.role === 'leader' || isSuperUser || canPromoteWorkers) unitIds.add(m.unitId);
     });
-    if (isSuperUser) {
+    if (canPromoteWorkers) {
       NIGERIA_UNITS.filter((u) => /^group[1-6]$/.test(u.id)).forEach((u) => unitIds.add(u.id));
     }
 
@@ -3637,7 +3659,7 @@ const getNigeriaWorkforceSignups = onCall(async (request) => {
     if (!profileSnap.exists) {
       throw new HttpsError('failed-precondition', 'Complete your profile first.');
     }
-    access = workforceAccessForProfile(profileSnap.data(), false);
+    access = workforceAccessForProfile(profileSnap.data(), false, email);
     if (!access.canView) {
       throw new HttpsError('permission-denied', 'Workers Coordinator leaders only.');
     }
