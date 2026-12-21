@@ -93,7 +93,7 @@
     }
     @keyframes ng-boot-spin { to { transform: rotate(360deg); } }
   </style>
-  <link rel="stylesheet" href="/css/nigeria-refresh.css?v=20261220v7" />
+  <link rel="stylesheet" href="/css/nigeria-refresh.css?v=20261220v15" />
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 overflow-x-hidden font-sans antialiased pb-[4.5rem] lg:pb-0">
   <p style="margin:0;padding:10px 16px;background:#d6336c;color:#fff;font-weight:700;text-align:center;font-family:system-ui,sans-serif;">Dear Daughter Nigeria · prayercityhtx.com/ng</p>
@@ -667,7 +667,14 @@
 
     <!-- Dashboard -->
     <div id="dash-shell" class="hidden max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 lg:py-8">
-      <div id="dash-billion-countdown" class="mb-3 sm:mb-4"></div>
+      <div class="dash-hero">
+        <div class="dash-greet">
+          <p class="dash-greet-hi" id="dash-greet-hi">Welcome back</p>
+          <h1 class="dash-greet-name" id="dash-greet-name">Your dashboard</h1>
+          <p class="dash-greet-sub">Check in, see your units and send your monthly report, all in one place.</p>
+        </div>
+        <div id="dash-billion-countdown"></div>
+      </div>
       <div class="app-shell flex flex-col lg:flex-row gap-4 lg:gap-8">
         <aside id="profile-sidebar" class="w-full lg:w-72 shrink-0 sidebar-sticky">
           <div class="ng-surface p-4 sm:p-5 space-y-3 sm:space-y-4">
@@ -718,6 +725,7 @@
           </nav>
 
           <div id="tab-home" class="tab-panel space-y-4">
+            <div id="home-live" class="home-live" aria-live="polite"></div>
             <div id="home-attendance-warnings" class="space-y-3 hidden"></div>
             <div id="home-my-actions" class="ng-surface p-5 hidden">
               <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
@@ -913,13 +921,13 @@
       window.__ngDomReady = true;
     });
   </script>
-  <script defer src="/js/nigeria-boot.js?v=20261220v5"></script>
+  <script defer src="/js/nigeria-boot.js?v=20261220v6"></script>
   <script defer src="/js/billion-countdown.js?v=20260713m"></script>
   <script defer src="/js/nigeria-units.js?v=20261230d"></script>
   <script defer src="/js/ddbs-nigeria-flyer-manifest.js?v=20261201c"></script>
-  <script defer src="/js/ddbs-nigeria-programs.js?v=20261201c"></script>
+  <script defer src="/js/ddbs-nigeria-programs.js?v=20261220a"></script>
   <script defer src="/js/nigeria-gallery-manifest.js?v=20260713m"></script>
-  <script defer src="/js/ddbs-nigeria-hero-billboard.js?v=20261130b"></script>
+  <script defer src="/js/ddbs-nigeria-hero-billboard.js?v=20261220a"></script>
   <script defer src="/js/nigeria-landing.js?v=20261113c"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -966,6 +974,321 @@
   (function () { try { var bar = document.getElementById('ng-progress-bar'); if (!bar) return; var t = false;
     function upd() { t = false; var h = document.documentElement; var max = h.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')'; }
     addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(upd); } }, { passive: true }); upd(); } catch (e) {} })();
+  </script>
+  <nav id="ng-dash-bar" class="ng-dash-bar" aria-label="Dashboard"></nav>
+  <div id="ng-dash-more" class="ng-dash-more" hidden>
+    <button type="button" class="ng-dash-more-backdrop" data-close-more aria-label="Close menu"></button>
+    <div class="ng-dash-more-sheet" role="dialog" aria-modal="true" aria-labelledby="ng-dash-more-title">
+      <div class="ng-dash-more-head"><h2 id="ng-dash-more-title">More</h2><button type="button" class="ng-dash-more-x" data-close-more aria-label="Close">&times;</button></div>
+      <div id="ng-dash-more-list" class="ng-dash-more-list"></div>
+    </div>
+  </div>
+  <script>
+  /* App-style dashboard navigation.
+     Phones: bottom tab bar (Home, My units, Members, Reports, More). Desktop: tabs become a menu in the left column.
+     Every item simply clicks the original tab button, so the dashboard logic is unchanged. */
+  (function () {
+    try {
+      var ICON = { home: 'fa-house', programs: 'fa-calendar-days', units: 'fa-circle-check', 'my-members': 'fa-users', 'new-members': 'fa-user-clock', 'kingdom-workforce': 'fa-shield-halved', reports: 'fa-file-lines' };
+      var SHORT = { home: 'Home', programs: 'Programs', units: 'My units', 'my-members': 'Members', 'new-members': 'New members', 'kingdom-workforce': 'Workforce', reports: 'Reports' };
+      var PRIMARY = ['home', 'units', 'my-members', 'reports'];
+      var tabs = document.getElementById('dash-tabs');
+      var bar = document.getElementById('ng-dash-bar');
+      var more = document.getElementById('ng-dash-more');
+      var moreList = document.getElementById('ng-dash-more-list');
+      var sidebar = document.getElementById('profile-sidebar');
+      if (!tabs || !bar) return;
+      var mq = window.matchMedia('(min-width: 1024px)');
+      var homeSlot = tabs.parentNode, homeNext = tabs.nextSibling;
+
+      // Icons inside the original tab buttons (desktop side menu uses them)
+      [].forEach.call(tabs.querySelectorAll('.tab-btn'), function (b) {
+        var k = b.getAttribute('data-tab');
+        if (ICON[k] && !b.querySelector('i')) b.insertAdjacentHTML('afterbegin', '<i class="fas ' + ICON[k] + '" aria-hidden="true"></i>');
+      });
+
+      function visibleTabs() {
+        return [].filter.call(tabs.querySelectorAll('.tab-btn'), function (b) { return !b.classList.contains('hidden'); });
+      }
+      function go(k) { var b = tabs.querySelector('.tab-btn[data-tab="' + k + '"]'); if (b) b.click(); closeMore(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      function closeMore() { more.hidden = true; document.body.classList.remove('ng-more-open'); }
+      function openMore() { more.hidden = false; document.body.classList.add('ng-more-open'); }
+
+      function build() {
+        var vis = visibleTabs().map(function (b) { return b.getAttribute('data-tab'); });
+        var active = (tabs.querySelector('.tab-btn.active') || {}).getAttribute ? tabs.querySelector('.tab-btn.active').getAttribute('data-tab') : 'home';
+        var prim = PRIMARY.filter(function (k) { return vis.indexOf(k) > -1; });
+        var rest = vis.filter(function (k) { return prim.indexOf(k) < 0; });
+        var html = prim.map(function (k) {
+          return '<button type="button" class="ng-dash-item' + (k === active ? ' is-active' : '') + '" data-go="' + k + '"' + (k === active ? ' aria-current="page"' : '') + '><i class="fas ' + ICON[k] + '" aria-hidden="true"></i><span>' + SHORT[k] + '</span></button>';
+        }).join('');
+        var moreActive = rest.indexOf(active) > -1;
+        html += '<button type="button" class="ng-dash-item' + (moreActive ? ' is-active' : '') + '" data-more><i class="fas fa-bars" aria-hidden="true"></i><span>More</span></button>';
+        bar.innerHTML = html;
+        var items = rest.map(function (k) {
+          return '<button type="button" class="ng-more-row" data-go="' + k + '"><i class="fas ' + ICON[k] + '" aria-hidden="true"></i><span>' + SHORT[k] + '</span><i class="fas fa-chevron-right ng-more-chev" aria-hidden="true"></i></button>';
+        });
+        items.push('<p class="ng-more-label">Your account</p>');
+        items.push('<button type="button" class="ng-more-row" data-click="sidebar-avatar-input"><i class="fas fa-camera" aria-hidden="true"></i><span>Change profile photo</span><i class="fas fa-chevron-right ng-more-chev" aria-hidden="true"></i></button>');
+        items.push('<button type="button" class="ng-more-row" data-click="btn-edit-profile"><i class="fas fa-user-pen" aria-hidden="true"></i><span>Edit profile</span><i class="fas fa-chevron-right ng-more-chev" aria-hidden="true"></i></button>');
+        items.push('<button type="button" class="ng-more-row" data-click="btn-open-password-modal"><i class="fas fa-key" aria-hidden="true"></i><span>Password</span><i class="fas fa-chevron-right ng-more-chev" aria-hidden="true"></i></button>');
+        items.push('<button type="button" class="ng-more-row" data-click="btn-view-public-homepage"><i class="fas fa-globe" aria-hidden="true"></i><span>Public homepage</span><i class="fas fa-chevron-right ng-more-chev" aria-hidden="true"></i></button>');
+        items.push('<button type="button" class="ng-more-row ng-more-danger" data-click="btn-signout"><i class="fas fa-right-from-bracket" aria-hidden="true"></i><span>Sign out</span></button>');
+        moreList.innerHTML = items.join('');
+      }
+
+      bar.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-go],[data-more]'); if (!t) return;
+        if (t.hasAttribute('data-more')) openMore(); else go(t.getAttribute('data-go'));
+      });
+      more.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close-more]')) { closeMore(); return; }
+        var g = e.target.closest('[data-go]'); if (g) { go(g.getAttribute('data-go')); return; }
+        var c = e.target.closest('[data-click]');
+        if (c) { closeMore(); var el = document.getElementById(c.getAttribute('data-click')); if (el) { if (c.getAttribute('data-click') === 'btn-edit-profile') { var d = document.getElementById('dash-profile-more'); if (d) d.open = true; } el.click(); } }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !more.hidden) closeMore(); });
+
+      // Desktop: move the tab list into the left column as a menu; phones: keep it in place (hidden by CSS)
+      var acct = document.createElement('div'); acct.className = 'ng-side-acct';
+      acct.innerHTML = '<button type="button" data-click="btn-edit-profile"><i class="fas fa-user-pen" aria-hidden="true"></i>Edit profile</button><button type="button" data-click="btn-open-password-modal"><i class="fas fa-key" aria-hidden="true"></i>Password</button>';
+      acct.addEventListener('click', function (e) { var c = e.target.closest('[data-click]'); if (!c) return; var d = document.getElementById('dash-profile-more'); if (d) d.open = true; var el = document.getElementById(c.getAttribute('data-click')); if (el) el.click(); });
+      function place() {
+        if (mq.matches && sidebar) { if (tabs.parentNode !== sidebar) { sidebar.appendChild(tabs); sidebar.appendChild(acct); } }
+        else if (tabs.parentNode !== homeSlot) { homeSlot.insertBefore(tabs, homeNext); if (acct.parentNode) acct.parentNode.removeChild(acct); }
+      }
+      place(); if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+
+      new MutationObserver(build).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      build();
+    } catch (e) {}
+  })();
+  </script>
+  <script>
+  /* Dashboard greeting: first name from the profile, and a time-of-day hello. */
+  (function () { try {
+    var src = document.getElementById('sidebar-name'), out = document.getElementById('dash-greet-name'), hi = document.getElementById('dash-greet-hi');
+    if (!src || !out) return;
+    var h = new Date().getHours(); if (hi) hi.textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    function set() { var n = (src.textContent || '').trim().split(/\s+/)[0]; out.textContent = n ? n + ' \u{1F44B}' : 'Your dashboard'; }
+    new MutationObserver(set).observe(src, { childList: true, characterData: true, subtree: true }); set();
+  } catch (e) {} })();
+  </script>
+  <script>
+  /* Home tab: "Up next" card with a live countdown, stat tiles, quick actions and a verse for the day.
+     Built from what the dashboard has already put on the page, so no extra data is loaded. */
+  (function () {
+    try {
+      var host = document.getElementById('home-live');
+      var list = document.getElementById('home-meetings-list');
+      if (!host || !list) return;
+      var VERSES = [
+        ['Thy word is a lamp unto my feet, and a light unto my path.', 'Psalm 119:105'],
+        ['Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.', 'Matthew 5:16'],
+        ['I can do all things through Christ which strengtheneth me.', 'Philippians 4:13'],
+        ['Go ye therefore, and teach all nations.', 'Matthew 28:19'],
+        ['Let no man despise thy youth; but be thou an example of the believers.', '1 Timothy 4:12'],
+        ['Trust in the LORD with all thine heart; and lean not unto thine own understanding.', 'Proverbs 3:5'],
+        ['Study to shew thyself approved unto God, a workman that needeth not to be ashamed.', '2 Timothy 2:15'],
+        ['Be strong and of a good courage; be not afraid, neither be thou dismayed.', 'Joshua 1:9'],
+        ['Thy word have I hid in mine heart, that I might not sin against thee.', 'Psalm 119:11'],
+        ['And let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Galatians 6:9']
+      ];
+      function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function tabVisible(k) { var b = document.querySelector('#dash-tabs .tab-btn[data-tab="' + k + '"]'); return b && !b.classList.contains('hidden'); }
+      function go(k) { var b = document.querySelector('#dash-tabs .tab-btn[data-tab="' + k + '"]'); if (b) b.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      var timer = null;
+      function left(iso) {
+        var t = new Date(iso).getTime() - Date.now();
+        if (!iso || isNaN(t)) return null;
+        if (t <= 0) return { d: 0, h: 0, m: 0, soon: true };
+        return { d: Math.floor(t / 864e5), h: Math.floor(t / 36e5) % 24, m: Math.floor(t / 6e4) % 60 };
+      }
+      function render() {
+        var rows = [].slice.call(list.querySelectorAll('.home-meeting-row'));
+        var openRow = rows.filter(function (r) { return r.classList.contains('is-open'); })[0];
+        var upcoming = rows.filter(function (r) { return r.getAttribute('data-start'); })
+          .sort(function (a, b) { return new Date(a.getAttribute('data-start')) - new Date(b.getAttribute('data-start')); });
+        var next = openRow || upcoming.filter(function (r) { return !r.classList.contains('is-done'); })[0] || upcoming[0];
+        var units = document.querySelectorAll('#sidebar-units li').length || rows.length;
+        var actions = document.querySelectorAll('#home-my-actions-list > *').length;
+        var thisWeek = upcoming.filter(function (r) { var l = left(r.getAttribute('data-start')); return l && l.d < 7; }).length;
+        var done = rows.filter(function (r) { return r.classList.contains('is-done'); }).length;
+        var v = VERSES[Math.floor(Date.now() / 864e5) % VERSES.length];
+        var html = '';
+        if (next) {
+          var isOpen = next.classList.contains('is-open');
+          var isDone = next.classList.contains('is-done');
+          html += '<section class="hl-next' + (isOpen ? ' is-open' : '') + '">' +
+            '<div class="hl-next-copy"><p class="hl-kicker">' + (isOpen ? '<span class="hl-live"></span>Check-in is open' : isDone ? 'You are checked in' : 'Up next') + '</p>' +
+            '<h2>' + esc(next.getAttribute('data-unit-label')) + ' meeting</h2>' +
+            '<p class="hl-when">' + esc(next.getAttribute('data-sched')) + '</p></div>' +
+            '<div class="hl-clock" data-start="' + esc(next.getAttribute('data-start')) + '"></div>' +
+            '<button type="button" class="hl-cta" data-goto="' + esc(next.getAttribute('data-goto-unit')) + '">' + (isOpen ? 'Check in now' : isDone ? 'View meeting' : 'Open my unit') + '</button>' +
+            '</section>';
+        }
+        html += '<div class="hl-stats">' +
+          '<div class="hl-stat"><span class="hl-ico hl-rose"><i class="fas fa-people-group"></i></span><b>' + units + '</b><small>My units</small></div>' +
+          '<div class="hl-stat"><span class="hl-ico hl-plum"><i class="fas fa-calendar-week"></i></span><b>' + thisWeek + '</b><small>Meetings this week</small></div>' +
+          '<div class="hl-stat"><span class="hl-ico hl-sage"><i class="fas fa-circle-check"></i></span><b>' + done + '</b><small>Checked in</small></div>' +
+          '<div class="hl-stat"><span class="hl-ico hl-gold"><i class="fas fa-list-check"></i></span><b>' + actions + '</b><small>Open actions</small></div>' +
+          '</div>';
+        var qa = [['units', 'fa-circle-check', 'Check in', 'Mark your attendance'], ['units', 'fa-calendar-xmark', 'Request absence', 'Planned or emergency'], ['reports', 'fa-file-lines', 'Monthly report', 'Draft and submit']];
+        if (tabVisible('my-members')) qa.push(['my-members', 'fa-users', 'My members', 'Roster and follow-up']);
+        else qa.push(['programs', 'fa-calendar-days', 'Programs', 'What is coming up']);
+        html += '<div class="hl-actions">' + qa.map(function (q) {
+          return '<button type="button" class="hl-action" data-tab-go="' + q[0] + '"><span class="hl-ico"><i class="fas ' + q[1] + '"></i></span><span><b>' + q[2] + '</b><small>' + q[3] + '</small></span></button>';
+        }).join('') + '</div>';
+        html += '<figure class="hl-verse"><blockquote>' + esc(v[0]) + '</blockquote><figcaption>' + esc(v[1]) + ' (KJV)</figcaption></figure>';
+        host.innerHTML = html;
+        tick();
+      }
+      function tick() {
+        var c = host.querySelector('.hl-clock'); if (!c) return;
+        var l = left(c.getAttribute('data-start'));
+        if (!l) { c.innerHTML = ''; return; }
+        c.innerHTML = l.soon ? '<div class="hl-unit hl-wide"><b>Now</b><span>in session</span></div>' :
+          '<div class="hl-unit"><b>' + l.d + '</b><span>days</span></div><div class="hl-unit"><b>' + l.h + '</b><span>hrs</span></div><div class="hl-unit"><b>' + l.m + '</b><span>min</span></div>';
+      }
+      host.addEventListener('click', function (e) {
+        var g = e.target.closest('[data-goto]');
+        if (g) { var row = list.querySelector('[data-goto-unit="' + g.getAttribute('data-goto') + '"]'); if (row) row.click(); return; }
+        var t = e.target.closest('[data-tab-go]'); if (t) go(t.getAttribute('data-tab-go'));
+      });
+      new MutationObserver(render).observe(list, { childList: true });
+      var acts = document.getElementById('home-my-actions-list'); if (acts) new MutationObserver(render).observe(acts, { childList: true });
+      render(); timer = setInterval(tick, 30000);
+    } catch (e) {}
+  })();
+  </script>
+  <script>
+  /* Summary headers for My units, Members, New members, Workforce, Reports and Programs.
+     Each one reads what the dashboard has already drawn, so nothing extra is loaded. */
+  (function () {
+    try {
+      function $(id) { return document.getElementById(id); }
+      function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function initials(t) { return String(t || '?').replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?'; }
+      function ensure(panel, id, before) {
+        var el = $(id); if (el) return el;
+        if (!panel) return null;
+        el = document.createElement('div'); el.id = id; el.className = 'dx-summary';
+        panel.insertBefore(el, before || panel.firstChild); return el;
+      }
+      function tile(n, label, tone, icon) { return '<div class="dx-tile dx-' + tone + '"><span class="dx-ico"><i class="fas ' + icon + '" aria-hidden="true"></i></span><b>' + n + '</b><small>' + label + '</small></div>'; }
+      function watch(el, fn) { if (!el) return; var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(fn, 60); }).observe(el, { childList: true, subtree: true }); fn(); }
+
+      /* ---- My units ---- */
+      function units() {
+        var wrap = $('units-cards'); var panel = $('tab-units'); if (!wrap || !panel) return;
+        var cards = [].slice.call(wrap.querySelectorAll('[data-unit-id].unit-card, details[data-unit-id]'));
+        cards.forEach(function (card) {
+          var h = card.querySelector('h3'); if (!h || card.querySelector('.dx-avatar')) return;
+          h.insertAdjacentHTML('beforebegin', '<span class="dx-avatar" aria-hidden="true">' + esc(initials(h.textContent)) + '</span>');
+        });
+        var box = ensure(panel, 'dx-units', wrap); if (!box) return;
+        if (!cards.length) { box.innerHTML = ''; return; }
+        var open = 0, done = 0;
+        var pills = cards.map(function (card) {
+          var name = (card.querySelector('h3') || {}).textContent || 'Unit';
+          var btn = card.querySelector('.btn-unit-checkin');
+          var state = 'later', label = 'Upcoming';
+          if (btn && btn.hasAttribute('data-checked-in')) { state = 'done'; label = 'Checked in'; done++; }
+          else if (btn && !btn.disabled) { state = 'open'; label = 'Check in now'; open++; }
+          else { var nx = card.querySelector('p.text-brand'); if (nx) label = nx.textContent.replace(/^Next meeting:\s*/, '').split('·')[1] ? 'In ' + nx.textContent.split('· in ')[1] : nx.textContent.replace(/^Next meeting:\s*/, ''); }
+          return '<button type="button" class="dx-pill dx-' + state + '" data-unit="' + esc(card.getAttribute('data-unit-id')) + '"><span class="dx-avatar sm">' + esc(initials(name)) + '</span><span><b>' + esc(name.trim()) + '</b><small>' + esc(label) + '</small></span></button>';
+        }).join('');
+        box.innerHTML = '<div class="dx-head"><div><h2>My units</h2><p>' + (open ? open + ' check-in open now' : done ? 'You are checked in for ' + done + ' meeting' + (done > 1 ? 's' : '') : 'Tap a unit to check in, request absence or see notes') + '</p></div></div><div class="dx-pills">' + pills + '</div>';
+      }
+      document.addEventListener('click', function (e) {
+        var p = e.target.closest('.dx-pill[data-unit]'); if (!p) return;
+        var card = document.querySelector('#units-cards [data-unit-id="' + p.getAttribute('data-unit') + '"]');
+        if (card) { if (card.tagName === 'DETAILS') card.open = true; card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+
+      /* ---- My members ---- */
+      function members() {
+        var list = $('my-members-list'); var panel = list && list.parentNode; if (!list) return;
+        var box = ensure(panel, 'dx-members', list); if (!box) return;
+        var rows = list.querySelectorAll('.team-roster [class~="rounded-xl"][class*="border"]');
+        var people = 0; [].forEach.call(list.querySelectorAll('summary .text-\\[11px\\]'), function (s) { people += parseInt(s.textContent, 10) || 0; });
+        var warn = list.querySelectorAll('[class~="bg-amber-50/50"], [class~="bg-orange-50/60"]').length;
+        var wd = list.querySelectorAll('[class~="bg-red-50/70"]').length;
+        var pend = list.querySelectorAll('[class~="bg-violet-50/60"]').length;
+        var teams = list.querySelectorAll(':scope > details, :scope > div > details').length || list.querySelectorAll('details').length;
+        if (!teams && !rows.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="dx-tiles">' + tile(teams, teams === 1 ? 'Team you lead' : 'Teams you lead', 'plum', 'fa-people-group') + tile(people, 'People', 'rose', 'fa-users') + tile(warn, 'Need a nudge', 'gold', 'fa-bell') + tile(wd + pend, wd ? 'Withdrawal notices' : 'Waiting to join', wd ? 'red' : 'sage', wd ? 'fa-triangle-exclamation' : 'fa-hourglass-half') + '</div>';
+      }
+
+      /* ---- New members ---- */
+      function newMembers() {
+        var list = $('new-members-list'); if (!list) return;
+        var box = ensure(list.parentNode, 'dx-new', list); if (!box) return;
+        var rows = list.querySelectorAll(':scope > div.rounded-xl');
+        if (!rows.length) { box.innerHTML = ''; return; }
+        var withNotes = list.querySelectorAll(':scope > div.rounded-xl .italic, :scope > div.rounded-xl em').length;
+        box.innerHTML = '<div class="dx-tiles">' + tile(rows.length, 'New sign-ups', 'rose', 'fa-user-plus') + tile(withNotes, 'Left a note', 'plum', 'fa-message') + '</div><p class="dx-tip"><i class="fas fa-heart" aria-hidden="true"></i> A quick hello within 48 hours makes people far more likely to come back.</p>';
+      }
+
+      /* ---- Workforce ---- */
+      function workforce() {
+        var list = $('kingdom-workforce-list'); if (!list) return;
+        var box = ensure(list.parentNode, 'dx-wf', list); if (!box) return;
+        var txt = list.innerText || '';
+        var rows = list.querySelectorAll(':scope > div.rounded-xl').length;
+        if (!rows) { box.innerHTML = ''; return; }
+        var pending = (txt.match(/PENDING WORKERS TRAINING/gi) || []).length;
+        var training = (txt.match(/IN WORKERS TRAINING/gi) || []).length;
+        var cleared = (txt.match(/CLEARED FOR HUB ACCESS/gi) || []).length;
+        box.innerHTML = '<div class="dx-tiles">' + tile(rows, 'Enlisted', 'plum', 'fa-shield-halved') + tile(pending, 'Waiting for training', 'gold', 'fa-hourglass-half') + tile(training, 'In training', 'rose', 'fa-chalkboard-user') + tile(cleared, 'Cleared', 'sage', 'fa-circle-check') + '</div>';
+      }
+
+      /* ---- Reports: progress bar + jump links ---- */
+      function reports() {
+        var panels = $('reports-panels'); var tab = $('tab-reports'); if (!panels || !tab) return;
+        var heads = [].slice.call(panels.querySelectorAll('[class*="bg-gradient-to-r from-"]'));
+        var box = ensure(tab, 'dx-report', panels); if (!box) return;
+        if (!heads.length) { box.innerHTML = ''; return; }
+        var steps = heads.map(function (h, i) {
+          var card = h.parentElement; if (!h.id) h.id = 'dx-step-' + (i + 1);
+          var fields = [].filter.call(card.querySelectorAll('input:not([type=hidden]):not([type=file]), textarea, select'), function (f) { return !f.disabled; });
+          var filled = fields.filter(function (f) { return String(f.value || '').trim() !== ''; }).length;
+          var name = (h.querySelector('h2') || h.querySelector('span') || h).textContent.trim().replace(/\s+/g, ' ').replace(/Tap to expand.*$/i, '').trim();
+          return { id: h.id, name: name, done: fields.length ? filled === fields.length : false, started: filled > 0 };
+        });
+        var done = steps.filter(function (s) { return s.done; }).length;
+        var pct = Math.round(done / steps.length * 100);
+        box.innerHTML = '<div class="dx-head"><div><h2>Monthly report</h2><p>' + done + ' of ' + steps.length + ' sections complete</p></div><span class="dx-pct">' + pct + '%</span></div>' +
+          '<div class="dx-bar"><span style="width:' + pct + '%"></span></div>' +
+          '<div class="dx-steps">' + steps.map(function (s, i) { return '<a href="#' + s.id + '" class="dx-step' + (s.done ? ' is-done' : s.started ? ' is-started' : '') + '"><span>' + (s.done ? '<i class="fas fa-check" aria-hidden="true"></i>' : (i + 1)) + '</span>' + esc(s.name) + '</a>'; }).join('') + '</div>';
+      }
+      var rp = $('reports-panels'); if (rp) rp.addEventListener('input', function () { clearTimeout(rp._t); rp._t = setTimeout(reports, 250); });
+      if (rp) rp.addEventListener('change', function () { reports(); });
+
+      /* ---- Programs: this week's flyers ---- */
+      function programs() {
+        var tab = $('tab-programs'); var grid = $('programs-grid'); var P = window.DDBSNigeriaPrograms;
+        if (!tab || !grid || !P || !P.heroPrograms) return;
+        var box = ensure(tab, 'dx-programs', tab.firstElementChild); if (!box || box.getAttribute('data-done')) return;
+        var list = P.heroPrograms(3) || [];
+        if (!list.length) return;
+        box.setAttribute('data-done', '1');
+        box.innerHTML = '<div class="dx-head"><div><h2>Coming up next</h2><p>Join us online. Tap a flyer to see it full size.</p></div></div><div class="dx-flyers">' + list.map(function (e) {
+          var img = e.displayImage ? (e.displayImage.charAt(0) === '/' || /^https?:/.test(e.displayImage) ? e.displayImage : '/' + e.displayImage) : '';
+          var date = P.formatDateLabel ? P.formatDateLabel(e) : (e.dateKey || '');
+          return '<a class="dx-flyer" href="' + esc(img) + '" target="_blank" rel="noopener">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(e.title) + ' flyer" loading="lazy" />' : '') + '<span class="dx-flyer-meta"><small>' + esc(date) + '</small><b>' + esc(e.title) + '</b></span></a>';
+        }).join('') + '</div>';
+      }
+
+      watch($('units-cards'), units);
+      watch($('my-members-list'), members);
+      watch($('new-members-list'), newMembers);
+      watch($('kingdom-workforce-list'), workforce);
+      watch($('reports-panels'), reports);
+      var tabs = $('dash-tabs'); if (tabs) tabs.addEventListener('click', function () { setTimeout(programs, 80); });
+      programs();
+    } catch (e) {}
+  })();
   </script>
 </body>
 </html>

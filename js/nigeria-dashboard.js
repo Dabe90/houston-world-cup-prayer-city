@@ -2971,8 +2971,9 @@
               var openNow = c.checkInOpen && c.alreadyCheckedIn !== true;
               var done = c.alreadyCheckedIn === true;
               return (
-                '<button type="button" class="home-meeting-row' + (openNow ? ' is-open' : '') + '" data-goto-unit="' +
-                escapeHtml(c.unitId) + '">' +
+                '<button type="button" class="home-meeting-row' + (openNow ? ' is-open' : '') + (done ? ' is-done' : '') + '" data-goto-unit="' +
+                escapeHtml(c.unitId) + '" data-start="' + escapeHtml(c.nextMeeting ? c.nextMeeting.startIso : '') +
+                '" data-unit-label="' + escapeHtml(c.unitLabel) + '" data-sched="' + escapeHtml(sched) + '">' +
                 '<span class="hm-main"><span class="hm-unit">' + escapeHtml(c.unitLabel) + '</span>' +
                 '<span class="hm-sched">' + sched + '</span>' +
                 '<span class="hm-next"><i class="fas fa-calendar-day" aria-hidden="true"></i> ' + next + '</span></span>' +

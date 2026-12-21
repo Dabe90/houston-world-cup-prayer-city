@@ -2,46 +2,398 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#008751" />
-  <title>Dear Daughter Nigeria</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#d6336c" />
+  <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <title>Dear Daughter Nigeria — Bible Study Group</title>
+  <meta name="description" content="Dear Daughter Bible Study Group Nigeria: a warm, global family teaching the undiluted Word of God. Join the family, serve on a unit, see programs and sign in." />
   <link rel="canonical" href="https://prayercityhtx.com/ng" />
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Prayer City HTX" />
+  <meta property="og:url" content="https://prayercityhtx.com/ng" />
+  <meta property="og:title" content="Dear Daughter Nigeria — Bible Study Group" />
+  <meta property="og:description" content="Teaching the undiluted Word of God to all nations. Join the family, serve, and see what's coming up." />
+  <meta property="og:image" content="https://prayercityhtx.com/images/ddbs-nigeria/who-we-are-jesus-march.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>
-    body { margin: 0; font-family: system-ui, Segoe UI, Roboto, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
-    .bar { margin: 0; padding: 12px 16px; background: #008751; color: #fff; font-weight: 800; text-align: center; }
-    main { max-width: 32rem; margin: 0 auto; padding: 16px; }
-    h1 { font-size: 1.4rem; margin: 0 0 8px; }
-    .card { background: #fff; border: 1px solid #dbe3ee; border-radius: 16px; padding: 16px; margin: 12px 0; }
-    label { display: block; font-weight: 600; margin: 10px 0 4px; }
-    input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; }
-    .btn { display: block; width: 100%; box-sizing: border-box; text-align: center; margin-top: 10px; padding: 12px 16px; border-radius: 9999px; font-weight: 800; text-decoration: none; border: 0; font-size: 16px; }
-    .go { background: #008751; color: #fff; }
-    .alt { background: #0f3d5c; color: #fff; }
-    .ghost { background: #fff; color: #0f3d5c; border: 1px solid #cbd5e1; }
-    #msg { min-height: 1.2em; margin-top: 8px; font-size: 0.9rem; color: #334155; }
+    :root {
+      --green: #008751; --green-dark: #0b3a2e; --navy: #0f3d5c; --gold: #c9a227; --gold-soft: #f3e4a6;
+      --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --bg: #f6f8fa; --card: #fff;
+      --radius: 18px; --shadow: 0 6px 24px rgba(15,61,92,.08), 0 1px 3px rgba(0,0,0,.05);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 18px; }
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+
+    /* top bar */
+    .top { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+    .mark { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--navy), var(--green)); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; flex: none; letter-spacing: .02em; }
+    .brand b { display: block; font-size: 15px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand small { display: block; font-size: 11px; color: var(--green); font-weight: 600; }
+    .links { display: none; gap: 4px; }
+    .links a { text-decoration: none; font-size: 14px; font-weight: 600; color: #334155; padding: 8px 12px; border-radius: 10px; }
+    .links a:hover { background: #eef2f6; color: var(--green); }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; text-decoration: none; font: inherit; font-weight: 700; font-size: 14px; padding: 10px 18px; min-height: 44px; border-radius: 999px; transition: transform .15s, box-shadow .15s, background .15s; }
+    .pill:active { transform: scale(.97); }
+    .pill-green { background: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(0,135,81,.28); }
+    .pill-green:hover { background: #006e42; }
+    .pill-white { background: #fff; color: var(--navy); }
+    .pill-white:hover { background: #f1f5f9; }
+    .pill-ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+    .pill-ghost:hover { background: rgba(255,255,255,.2); }
+    .pill-line { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; }
+    .pill-line:hover { background: #f1f5f9; }
+    .pill-navy { background: var(--navy); color: #fff; }
+    .pill-navy:hover { background: #1a5f8a; }
+
+    /* hero */
+    .hero { position: relative; overflow: hidden; color: #fff; background: radial-gradient(1200px 500px at 85% -10%, rgba(201,162,39,.28), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(0,135,81,.55), transparent 60%), linear-gradient(160deg, #0f3d5c 0%, #0b3a2e 100%); }
+    .hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000, transparent 85%); -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); pointer-events: none; }
+    .hero .wrap { position: relative; z-index: 1; padding-top: 44px; padding-bottom: 56px; }
+    .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+    .hero h1 { margin: 0; font-size: clamp(2rem, 7.5vw, 3.6rem); line-height: 1.08; font-weight: 700; max-width: 18ch; }
+    .hero h1 em { font-style: normal; color: var(--gold-soft); }
+    .hero p.lead { margin: 16px 0 0; font-size: clamp(1rem, 3.6vw, 1.2rem); max-width: 40rem; color: rgba(255,255,255,.88); }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .cta .pill { flex: 1 1 100%; font-size: 16px; padding: 13px 22px; }
+    .goal { margin-top: 30px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 12px 16px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .goal p { margin: 0; font-size: 13px; line-height: 1.3; color: rgba(255,255,255,.85); }
+    .goal p strong { display: block; font-size: 15px; color: #fff; }
+    .cd { display: flex; gap: 8px; }
+    .cd div { min-width: 52px; text-align: center; background: rgba(0,0,0,.25); border-radius: 12px; padding: 6px 4px; }
+    .cd b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .cd span { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+
+    /* sections */
+    section { padding: 44px 0; }
+    .sec-head { max-width: 40rem; margin-bottom: 22px; }
+    .sec-head .eyebrow { color: var(--green); }
+    .sec-head h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; }
+    .sec-head p { margin: 8px 0 0; color: var(--muted); }
+
+    .grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    .tile { display: flex; flex-direction: column; gap: 6px; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); transition: transform .18s, box-shadow .18s, border-color .18s; min-height: 132px; }
+    .tile:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(15,61,92,.14); border-color: #b7e0cc; }
+    .ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; margin-bottom: 4px; }
+    .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .i-green { background: var(--green); } .i-navy { background: var(--navy); } .i-gold { background: #d9a406; } .i-violet { background: #6d4aff; } .i-rose { background: #e11d6a; } .i-teal { background: #0e9aa7; }
+    .tile h3 { margin: 0; font-size: 15px; line-height: 1.25; }
+    .tile p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .tile .go { margin-top: auto; font-size: 12px; font-weight: 700; color: var(--green); }
+
+    /* feature (alive) */
+    .feature { display: grid; gap: 0; border-radius: 24px; overflow: hidden; background: linear-gradient(135deg, #1b1230, #0f3d5c); color: #fff; box-shadow: var(--shadow); }
+    .feature .body { padding: 28px 22px; }
+    .feature .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; background: var(--gold); color: #3a2c00; padding: 5px 10px; border-radius: 999px; }
+    .feature h3 { margin: 14px 0 6px; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.15; }
+    .feature p { margin: 0 0 18px; color: rgba(255,255,255,.85); }
+    .feature .when { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+    .feature .when li { font-size: 13px; font-weight: 600; background: rgba(255,255,255,.12); border-radius: 999px; padding: 6px 12px; }
+
+    /* about + steps */
+    .about { display: grid; gap: 22px; align-items: center; }
+    .about img { border-radius: 22px; box-shadow: var(--shadow); width: 100%; max-height: 400px; object-fit: cover; object-position: 50% 32%; background: #dbe7ee; }
+    .about h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; }
+    .about p { color: var(--muted); margin: 0 0 12px; }
+    .steps { counter-reset: s; display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+    .steps li { counter-increment: s; position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 16px 64px; box-shadow: var(--shadow); }
+    .steps li::before { content: counter(s); position: absolute; left: 16px; top: 16px; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; display: grid; place-items: center; }
+    .steps li:nth-child(2)::before { background: var(--navy); } .steps li:nth-child(3)::before { background: #d9a406; }
+    .steps b { display: block; } .steps span { color: var(--muted); font-size: 14px; }
+
+    /* sign in */
+    .signin-box { display: grid; gap: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+    .signin-box h2 { margin: 0 0 6px; font-size: 1.5rem; }
+    .signin-box .note { margin: 0; color: var(--muted); font-size: 14px; }
+    label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+    input { width: 100%; font: inherit; font-size: 16px; padding: 13px 14px; min-height: 48px; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; color: var(--ink); }
+    input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(0,135,81,.15); }
+    .btn-block { width: 100%; margin-top: 16px; font-size: 16px; }
+    #msg { min-height: 1.3em; margin: 10px 0 0; font-size: 14px; color: #334155; }
+    .help { display: grid; gap: 10px; align-content: start; }
+    .help .box { background: #f1f8f5; border: 1px solid #cfe9dc; border-radius: 14px; padding: 14px; font-size: 14px; color: #1f4d3a; }
+    .help .box strong { color: #0b3a2e; }
+    .tip { font-size: 13px; color: var(--muted); margin: 0; }
+
+    footer { background: #0b2231; color: #cbd5e1; padding: 34px 0 calc(34px + env(safe-area-inset-bottom)); font-size: 14px; }
+    footer .wrap { display: grid; gap: 14px; }
+    footer a { color: #fff; font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    footer .row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    footer .fine { font-size: 12px; color: #94a3b8; }
+
+    @media (min-width: 640px) {
+      .cta .pill { flex: 0 0 auto; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .steps { grid-template-columns: repeat(3, 1fr); }
+      .steps li { padding: 66px 16px 16px; } .steps li::before { top: 16px; }
+    }
+    @media (min-width: 860px) {
+      .links { display: flex; }
+      .hero .wrap { padding-top: 84px; padding-bottom: 96px; }
+      section { padding: 64px 0; }
+      .feature { grid-template-columns: 1.2fr .8fr; }
+      .feature .body { padding: 44px; }
+      .feature .art { background: radial-gradient(circle at 30% 30%, rgba(201,162,39,.45), transparent 55%), radial-gradient(circle at 70% 80%, rgba(0,135,81,.5), transparent 55%); display: grid; place-items: center; font-size: 84px; }
+      .about { grid-template-columns: .8fr 1.2fr; gap: 44px; }
+      .signin-box { grid-template-columns: 1.1fr .9fr; padding: 34px; gap: 40px; }
+    }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(6, 1fr); } .tile { min-height: 168px; } }
+    @media (max-width: 859px) { .feature .art { display: none; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+    /* ===== Matches the Nigeria hub: logo pink, white + cool grey, charcoal, mint ===== */
+    @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+    @font-face { font-family: "Outfit"; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+    :root { --green: #d6336c; --green-dark: #b02a5b; --navy: #1f2433; --gold: #d6336c; --gold-soft: #fce8ef; --ink: #1f2433; --muted: #5b6072; --line: #e8e9ef; --bg: #fafafc; --mint: #23796a; --mint-soft: #e4f2ee; --blush: #fff6f9; --shadow: 0 8px 26px rgba(31,36,51,.06); }
+    html { font-size: 17px; }
+    body { font-family: "Nunito", system-ui, sans-serif; }
+    .serif, h1, h2, h3, .brand b { font-family: "Outfit", "Nunito", system-ui, sans-serif; letter-spacing: -.02em; }
+    .eyebrow { display: none; }
+    .mark { background: #fff; border: 2px solid var(--gold-soft); border-radius: 50%; width: 44px; height: 44px; overflow: hidden; }
+    .mark img { width: 100%; height: 100%; object-fit: cover; }
+    .brand b { font-weight: 800; font-size: 16px; } .brand small { color: var(--green); }
+    .links a:hover { background: var(--blush); color: var(--green); }
+    .pill { min-height: 48px; }
+    .pill-green { background: var(--green); box-shadow: none; } .pill-green:hover { background: var(--green-dark); }
+    .pill-ghost { background: #fff; color: var(--green-dark); border: 1.5px solid #f3c7d6; } .pill-ghost:hover { background: var(--blush); }
+    .pill-navy { background: var(--navy); } .pill-navy:hover { background: #3a4157; }
+    .pill-line { color: var(--navy); border-color: var(--line); }
+    .pill-white { background: var(--green); color: #fff; } .pill-white:hover { background: var(--green-dark); }
+    .hero { color: var(--ink); background: radial-gradient(620px 420px at 90% 10%, rgba(214,51,108,.12), transparent 65%), radial-gradient(520px 380px at 0% 100%, rgba(46,156,138,.08), transparent 65%), linear-gradient(180deg, #fff6f9, #fff 75%); border-bottom: 1px solid var(--line); }
+    .hero::after { background-image: radial-gradient(rgba(214,51,108,.14) 1.2px, transparent 1.5px); }
+    .hero h1 { font-weight: 800; font-size: clamp(2.4rem, 8vw, 4.3rem); line-height: 1.03; max-width: 15ch; color: var(--ink); }
+    .hero h1 .thin { display: block; font-weight: 300; }
+    .hero p.lead { color: var(--muted); }
+    .live { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 16px; padding: 7px 14px 7px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: .9rem; }
+    .live .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px var(--mint-soft); }
+    .goal { display: grid; gap: 12px; width: 100%; max-width: 34rem; background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow); backdrop-filter: none; }
+    .goal p { color: var(--muted); font-size: .95rem; } .goal p strong { color: var(--ink); font-family: "Outfit", sans-serif; font-size: 1.3rem; }
+    .cd { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
+    .cd div { background: var(--blush); border: 1px solid #f7d5e1; border-radius: 16px; padding: 12px 6px; }
+    .cd b { font-family: "Outfit", sans-serif; font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 800; color: var(--green); line-height: 1; }
+    .cd span { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .06em; }
+    .sec-head h2, .about h2 { font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .tile { border-radius: 22px; } .tile:hover { border-color: #f3c7d6; box-shadow: 0 12px 28px rgba(31,36,51,.08); }
+    .tile h3 { font-size: 1.05rem; } .tile p { font-size: .92rem; } .tile .go { color: var(--green); font-size: .85rem; }
+    .i-green, .i-rose, .i-violet, .i-gold { background: var(--gold-soft); color: var(--green); }
+    .i-navy, .i-teal { background: #f4f5f9; color: #3a4157; }
+    .feature { background: #1f2433; }
+    .feature .tag { background: rgba(214,51,108,.2); color: #ffb3cb; letter-spacing: .06em; }
+    .feature .body { grid-column: 1 / -1; } .feature { grid-template-columns: 1fr !important; }
+    .feature .pill-white { background: var(--green); color: #fff; }
+    .steps li::before, .steps li:nth-child(2)::before, .steps li:nth-child(3)::before { background: var(--ink); }
+    .steps li { border-radius: 22px; }
+    .about img { border-radius: 200px 200px 24px 24px; max-height: 460px; }
+    input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(214,51,108,.14); }
+    .help .box { background: var(--blush); border-color: #f7d5e1; color: var(--ink); } .help .box strong { color: var(--green-dark); }
+    footer { background: #1f2433; }
+    @media (max-width: 639px) { .hide-sm { display: none !important; } .hero .wrap { padding-top: 24px; padding-bottom: 40px; } }
+    .prog { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; pointer-events: none; }
+    .prog span { display: block; height: 100%; background: var(--green); transform: scaleX(0); transform-origin: 0 50%; }
+    @media (min-width: 860px) {
+      .top { top: 10px; max-width: 70rem; margin: 10px auto 0; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.85); }
+      .top .wrap { padding: 0 10px 0 12px; }
+    }
+    .hello { background: var(--bg); }
+    .hello-grid { display: grid; gap: 22px; align-items: center; }
+    .hnote { background: #fffbea; border: 1px solid #f3e7b5; border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
+    .hnote .dots { display: flex; gap: 6px; margin: 0 0 14px; } .hnote .dots span { width: 11px; height: 11px; border-radius: 50%; background: #f3c7d6; }
+    .hnote .dots span:nth-child(2) { background: #f0dea0; } .hnote .dots span:nth-child(3) { background: #bfe3da; }
+    .hnote h2 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 800; }
+    .hnote p { margin: 0; color: var(--muted); }
+    .apps { display: grid; gap: 12px; }
+    .app { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+    .app:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,36,51,.08); }
+    .app b { display: block; } .app small { color: var(--muted); }
+    .app-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; color: #fff; flex: none; }
+    .app-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .app-ico.ig { background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); } .app-ico.mail { background: var(--green); }
+    @media (min-width: 860px) { .hello-grid { grid-template-columns: 1.2fr 1fr; } .hnote { transform: rotate(-1deg); } }
+    @media (prefers-reduced-motion: reduce) { .prog { display: none; } }
   </style>
 </head>
 <body>
-  <p class="bar">Dear Daughter Nigeria · prayercityhtx.com/ng</p>
-  <main>
-    <h1>You are on the Nigeria page.</h1>
-    <p>If you can read this, the site opened. You do not need another app. Sign in below to submit your unit report.</p>
+  <div class="prog" aria-hidden="true"><span id="prog"></span></div>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/ng" aria-label="Dear Daughter Nigeria home">
+        <span class="mark" aria-hidden="true"><img src="/images/dear-daughter-logo.png" alt="" width="40" height="40" /></span>
+        <span><b>Dear Daughter Nigeria</b><small>Bible Study Group</small></span>
+      </a>
+      <nav class="links" aria-label="Main">
+        <a href="/ng-hub#programs">Programs</a>
+        <a href="/ng-hub#about">About</a>
+        <a href="/ng-hub#gallery">Gallery</a>
+        <a href="/alive">Alive Hangout</a>
+        <a href="/ng-hub#serve">Serve</a>
+      </nav>
+      <div class="top-actions">
+        <a class="pill pill-green" href="#signin">Sign in</a>
+      </div>
+    </div>
+  </header>
 
-    <div class="card">
-      <p style="margin:0 0 8px;font-weight:800;">Worker sign in</p>
-      <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" inputmode="email" />
-      <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" />
-      <button class="btn go" type="button" id="btn-in">Sign in</button>
-      <p id="msg"></p>
-      <p style="margin:12px 0 0;font-size:0.9rem;">No password yet? Open the full hub and tap <strong>Email me a sign-in link</strong>.</p>
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <p class="live"><span class="dot" aria-hidden="true"></span>Mid-week Bible Study every Wednesday</p>
+        <h1><span class="thin">Teaching the undiluted</span> Word of God to all nations</h1>
+        <p class="lead">A warm, global family on mission for one billion souls for Christ. Come as you are, grow in the Word, and find your place to serve.</p>
+        <div class="cta">
+          <a class="pill pill-green" href="/ng-hub#join">Join the family</a>
+          <a class="pill pill-ghost" href="/ng-hub#serve">Serve with us</a>
+          <a class="pill pill-ghost hide-sm" href="#signin">Worker sign in</a>
+        </div>
+        <div class="goal" aria-label="Countdown to December 31, 2030">
+          <p><strong>One billion souls for Christ</strong>by December 31, 2030</p>
+          <div class="cd" id="cd" aria-hidden="true">
+            <div><b id="cd-d">--</b><span>Days</span></div>
+            <div><b id="cd-h">--</b><span>Hrs</span></div>
+            <div><b id="cd-m">--</b><span>Min</span></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <a class="btn alt" href="/ng-hub">Open the full Nigeria hub</a>
-    <a class="btn ghost" href="mailto:ddbs.htx@gmail.com?subject=Nigeria%20unit%20report">If sign-in fails, email your report to ddbs.htx@gmail.com</a>
-    <p style="font-size:0.85rem;color:#475569;">Open this link in Chrome, not inside WhatsApp. Use https://prayercityhtx.com/ng</p>
+    <section aria-labelledby="explore-h">
+      <div class="wrap">
+        <div class="sec-head">
+                    <h2 id="explore-h" class="serif">Where would you like to go?</h2>
+          <p>Everything in one place. Tap a card to jump straight in.</p>
+        </div>
+        <div class="grid">
+          <a class="tile" href="/ng-hub#programs">
+            <span class="ico i-green"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>
+            <h3>Programs</h3><p>See the ministry calendar and what is coming up.</p><span class="go">View calendar →</span>
+          </a>
+          <a class="tile" href="/ng-hub#join">
+            <span class="ico i-rose"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></span>
+            <h3>Join the family</h3><p>New here? Sign up and we will welcome you in.</p><span class="go">Sign up →</span>
+          </a>
+          <a class="tile" href="/ng-hub#serve">
+            <span class="ico i-navy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <h3>Kingdom Workforce</h3><p>Apply to serve on a unit and make an impact.</p><span class="go">Apply →</span>
+          </a>
+          <a class="tile" href="/alive">
+            <span class="ico i-gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+            <h3>Alive Hangout</h3><p>Games, food, worship and guest ministers.</p><span class="go">Register →</span>
+          </a>
+          <a class="tile" href="/ng-hub#gallery">
+            <span class="ico i-violet"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>
+            <h3>Gallery</h3><p>Moments from our gatherings and outreaches.</p><span class="go">See photos →</span>
+          </a>
+          <a class="tile" href="https://www.instagram.com/deardaughter_bs" target="_blank" rel="noopener">
+            <span class="ico i-teal"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+            <h3>Instagram</h3><p>Follow @deardaughter_bs for daily updates.</p><span class="go">Follow →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top:0" aria-label="Featured event">
+      <div class="wrap">
+        <div class="feature">
+          <div class="body">
+            <span class="tag">Save the date</span>
+            <h3 class="serif">Alive Hangout 2027</h3>
+            <p>A day of games, food, worship and guest ministers. Registration is required for the venue, so reserve your place early.</p>
+            <ul class="when"><li>Saturday, 12 June 2027</li><li>Nigeria</li><li>Registration required</li></ul>
+            <a class="pill pill-white" href="/alive">See details &amp; register</a>
+          </div>
+          
+        </div>
+      </div>
+    </section>
+
+    <section style="background:#fff;border-block:1px solid var(--line)" aria-labelledby="start-h">
+      <div class="wrap">
+        <div class="sec-head">
+                    <h2 id="start-h" class="serif">New here? Three simple steps</h2>
+          <p>You are welcome. Pick the step that fits you. It only takes a minute.</p>
+        </div>
+        <ol class="steps">
+          <li><b>Join as a member</b><span>New to Dear Daughter? Sign up so we can welcome you into the family.</span></li>
+          <li><b>Or serve on a unit</b><span>Apply for the Kingdom Workforce and attend training; then you will be cleared to sign in.</span></li>
+          <li><b>Already registered?</b><span>Sign in with the same email. No need to register again.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="about-h">
+      <div class="wrap about">
+        <img src="/images/ddbs-nigeria/who-we-are-jesus-march.png" alt="Dear Daughter family at the Jesus March" width="766" height="1024" loading="lazy" decoding="async" />
+        <div>
+                    <h2 id="about-h" class="serif">A global light since 2017</h2>
+          <p>Dear Daughter Bible Study Group is a family of women and young people who gather around one thing: the undiluted Word of God. From weekly Bible study to the Jesus March and outreaches, we are raising a generation that knows Christ and makes Him known.</p>
+          <p>Whether you are exploring faith or ready to lead, there is a seat for you.</p>
+          <a class="pill pill-navy" href="/ng-hub#about">Read our story</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="signin" style="padding-top:0" aria-labelledby="signin-h">
+      <div class="wrap">
+        <div class="signin-box">
+          <div>
+            <h2 id="signin-h" class="serif">Worker sign in</h2>
+            <p class="note">Unit leaders and cleared workers: sign in to check in, see your unit and submit your monthly report.</p>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" />
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
+            <button class="pill pill-green btn-block" type="button" id="btn-in">Sign in</button>
+            <p id="msg" role="status" aria-live="polite"></p>
+          </div>
+          <div class="help">
+            <div class="box"><strong>No password yet?</strong> Open the full hub and tap <strong>Email me a sign-in link</strong>. It is the quickest way in.</div>
+            <a class="pill pill-navy" href="/ng-hub">Open the full Nigeria hub</a>
+            <a class="pill pill-line" href="mailto:ddbs.htx@gmail.com?subject=Nigeria%20unit%20report">Sign-in trouble? Email your report</a>
+            <p class="tip">Tip: open this link in Chrome or Safari, not inside WhatsApp. Use https://prayercityhtx.com/ng</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <section class="hello" aria-labelledby="hello-h">
+    <div class="wrap hello-grid">
+      <div class="hnote">
+        <p class="dots"><span></span><span></span><span></span></p>
+        <h2 id="hello-h">Say hello 👋</h2>
+        <p>Questions, prayer requests, or just want to know more? Send us a message and someone from the family will reply.</p>
+      </div>
+      <div class="apps">
+        <a class="app" href="https://www.instagram.com/deardaughter_bs" target="_blank" rel="noopener"><span class="app-ico ig" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span><span><b>Instagram</b><small>@deardaughter_bs</small></span></a>
+        <a class="app" href="mailto:ddbs.htx@gmail.com"><span class="app-ico mail" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span><span><b>Email</b><small>ddbs.htx@gmail.com</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <strong style="color:#fff;font-size:16px">Dear Daughter Bible Study Group · Nigeria</strong>
+      <div class="row">
+        <a href="/ng-hub">Hub</a>
+        <a href="/ng-hub#programs">Programs</a>
+        <a href="/alive">Alive Hangout</a>
+        <a href="https://www.instagram.com/deardaughter_bs" target="_blank" rel="noopener">@deardaughter_bs</a>
+        <a href="mailto:ddbs.htx@gmail.com">ddbs.htx@gmail.com</a>
+      </div>
+      <p class="fine">Teaching the undiluted Word of God to all nations.</p>
+    </div>
+  </footer>
+
   <script>
     (function () {
       var q = location.search || '';
@@ -80,6 +432,29 @@
             msg((err && err.message) || 'Sign-in failed. Email your report to ddbs.htx@gmail.com');
           });
       };
+      // Pressing Enter in the password box signs in (extra convenience; same handler).
+      document.getElementById('password').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') document.getElementById('btn-in').click();
+      });
+    })();
+    // Reading progress line (cosmetic).
+    (function () { try { var bar = document.getElementById('prog'); var t = false;
+      function u() { t = false; var m = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (m > 0 ? Math.min(1, scrollY / m) : 0) + ')'; }
+      addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(u); } }, { passive: true }); u(); } catch (e) {} })();
+    // Countdown to the one-billion-souls goal (cosmetic; failures are harmless).
+    (function () {
+      try {
+        var end = new Date('2030-12-31T23:59:59').getTime();
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        function tick() {
+          var d = Math.max(0, end - Date.now());
+          document.getElementById('cd-d').textContent = Math.floor(d / 864e5);
+          document.getElementById('cd-h').textContent = pad(Math.floor(d / 36e5) % 24);
+          document.getElementById('cd-m').textContent = pad(Math.floor(d / 6e4) % 60);
+        }
+        tick();
+        setInterval(tick, 30000);
+      } catch (e) {}
     })();
   </script>
 </body>

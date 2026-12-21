@@ -267,6 +267,8 @@
 
   function sortEvents(list) {
     return list.slice().sort(function (a, b) {
+      // Year first: without it, January of next year sorted ahead of December.
+      if ((a.year || 0) !== (b.year || 0)) return (a.year || 0) - (b.year || 0);
       if (a.month !== b.month) return a.month - b.month;
       if (a.day !== b.day) return a.day - b.day;
       if (a.kind === b.kind) return a.title.localeCompare(b.title);

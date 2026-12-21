@@ -152,7 +152,8 @@
     var midweekFlyers = withFlyer.filter(function (e) {
       return e.kind === 'midweek';
     });
-    var ordered = specials.concat(midweekFlyers).concat(rest);
+    // Keep date order (programs arrive sorted by date); flyer programs first so the slider has images.
+    var ordered = withFlyer.concat(rest);
     var seen = {};
     ordered.forEach(function (ev) {
       if (slides.length >= 7) return;
