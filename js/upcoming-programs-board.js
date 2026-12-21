@@ -1,7 +1,7 @@
 /**
- * Upcoming programs tiles: World Cup volunteer signup windows + ministry events.
- * Public page: full window copy on each day. Dashboard: World Cup tiles only for dates
- * with saved shifts (your slots as lines); ministry tiles always follow.
+ * Upcoming programs tiles.
+ * Public page: next gatherings (Jesus March Houston first). Dashboard: a volunteer's
+ * saved World Cup shift dates (history) plus ministry tiles.
  */
 (function (global) {
   function escapeHtml(s) {
@@ -66,28 +66,48 @@
 
   var MINISTRY_TILES = [
     {
+      dateBadge: 'November 21, 2026',
+      title: 'Jesus March Houston',
+      body: 'Saturday · 1:00 PM CST · Parking Lot C, Hermann Park · 1500 Hermann Drive, Houston, TX 77004. Families welcome.',
+      href: 'https://www.jesusmarchhtx.com/houston',
+      img: 'https://www.jesusmarchhtx.com/images/flyer-houston.jpg',
+      imgAlt: 'Jesus March Houston flyer',
+      accent: 'from-orange-700/95 via-slate-900/70',
+    },
+    {
+      dateBadge: 'Every Thursday',
+      title: 'Thursday prayer · 5:00 PM CST',
+      body: 'Zoom prayer over Houston and Jesus March. You do not need to live in Houston to join.',
+      href: 'https://us06web.zoom.us/j/82248986793?pwd=8d5i9hrb0TzgpGpKabYefFzugtpW5P.1',
+      img: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?w=800&q=80&auto=format&fit=crop',
+      imgAlt: 'People in prayer',
+      accent: 'from-sky-700/95 via-slate-900/70',
+    },
+    {
+      dateBadge: 'In session',
+      title: 'Class of David 2026/2027',
+      body: 'Nine months of prayer, Bible study, and discipleship. Register if you are hungry for more of God.',
+      href: '/cod/',
+      img: 'https://images.unsplash.com/photo-1529390079861-591de354faf5?w=800&q=80',
+      imgAlt: 'Young people in community',
+      accent: 'from-slate-800/95 via-slate-900/70',
+    },
+    {
+      dateBadge: 'June 12, 2027',
+      title: 'Alive Hangout · Nigeria',
+      body: 'An outdoor gathering of joy, holiness, and fellowship. Registration required.',
+      href: '/alive',
+      img: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80',
+      imgAlt: 'Outdoor gathering in light',
+      accent: 'from-emerald-700/95 via-slate-900/70',
+    },
+    {
       dateBadge: 'Date TBD',
       title: 'The Rec Special Service',
       body: 'An evening of worship, prayer, and Holy Spirit–filled Word.',
       img: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?w=800&q=80&auto=format&fit=crop',
       imgAlt: 'Worship stage lights',
       accent: 'from-violet-600/95 via-indigo-900/70',
-    },
-    {
-      dateBadge: 'Date TBD',
-      title: 'DearDaughter.ai',
-      body: 'A summit of faith, technology, AI and the Kingdom.',
-      img: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&q=80',
-      imgAlt: 'Abstract light technology',
-      accent: 'from-cyan-600/95 via-slate-900/70',
-    },
-    {
-      dateBadge: 'Date TBD',
-      title: 'Fall Fest',
-      body: 'Revival, worship, and elevation — built for college students &amp; young people.',
-      img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80',
-      imgAlt: 'Mountain sunset inspiration',
-      accent: 'from-amber-600/95 via-orange-950/75',
     },
   ];
 
@@ -145,10 +165,20 @@
     var cls =
       'program-card group bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden ' +
       (extraClass || '');
+    var openTag = tile.href
+      ? '<a class="' +
+        cls +
+        ' block no-underline text-inherit" href="' +
+        escapeHtml(tile.href) +
+        '"' +
+        (String(tile.href).indexOf('http') === 0
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : '') +
+        '>'
+      : '<article class="' + cls + '">';
+    var closeTag = tile.href ? '</a>' : '</article>';
     return (
-      '<article class="' +
-      cls +
-      '">' +
+      openTag +
       '<div class="h-36 sm:h-44 overflow-hidden relative">' +
       '<img class="program-card-img w-full h-full object-cover" src="' +
       escapeHtml(imgSrc) +
@@ -182,16 +212,13 @@
           tile.body +
           '</p>') +
       '</div>' +
-      '</article>'
+      closeTag
     );
   }
 
   function renderPublicBoard(container) {
     if (!container) return;
     var html = '';
-    WC_VOLUNTEER_TILES.forEach(function (t) {
-      html += tileArticle(t);
-    });
     MINISTRY_TILES.forEach(function (t) {
       html += tileArticle(t);
     });

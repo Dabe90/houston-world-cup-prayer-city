@@ -5,7 +5,6 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const { assertDigestAdmin } = require('../lib/adminAuth');
-const { runDigestIntelligencePipeline } = require('./digestIntelligenceFlow');
 
 const googleGenaiApiKey = defineSecret('GOOGLE_GENAI_API_KEY');
 const selfServeMailSecret = defineSecret('SELF_SERVE_MAIL_SECRET');
@@ -29,6 +28,8 @@ function registerDigestIntelligenceExports(admin) {
   }
 
   async function runPipeline(input, triggeredBy) {
+    // Lazy-load Genkit pipeline so deploy discovery does not pay genkit import cost.
+    const { runDigestIntelligencePipeline } = require('./digestIntelligenceFlow');
     process.env.GOOGLE_GENAI_API_KEY = googleGenaiApiKey.value();
     return runDigestIntelligencePipeline(
       admin,

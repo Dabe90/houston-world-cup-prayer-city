@@ -38,16 +38,18 @@ const BUCKET = 'bible-study-dashboard-99f2d.firebasestorage.app';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
 const JS_DIR = path.join(__dirname, '../../../js');
-const DAY1_MANIFEST = path.join(JS_DIR, 'gallery-day1-manifest.js');
 
-// Never upload these: the logo, and the very large pro-camera clips (P1088*.MP4).
+// Never upload these: the logo, very large pro-camera clips (P1088*.MP4),
+// and anonymous numeric dumps (WhatsApp/temp style IDs).
 const SKIP_NAMES = new Set(['ddbs logo.jpg', 'ddbs logo.jpeg', 'ddbs logo.png']);
 const SKIP_RE = /^p\d{5,}\.(mp4|mov)$/i;
+const SKIP_NUMERIC_RE = /^-?\d{10,}\.(mp4|mov)$/i;
 
 function isSkipped(name) {
   const lower = String(name || '').trim().toLowerCase();
   if (SKIP_NAMES.has(lower)) return true;
   if (SKIP_RE.test(lower)) return true;
+  if (SKIP_NUMERIC_RE.test(lower)) return true;
   return false;
 }
 
@@ -101,19 +103,31 @@ function publicUrl(storagePath) {
 }
 
 function baseName(name) {
-  return String(name || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
+  return String(name || '')
+    .replace(/\.[^.]+$/, '')
+    .replace(/\s*\(\d+\)\s*$/, '')
+    .trim()
+    .toLowerCase();
 }
 
-// Pull the photo/video base names already published in Day 1 so we never dup them.
-function loadDay1Names() {
+// Pull photo/video base names already published in any gallery-*-manifest.js.
+function loadPublishedNames() {
   const names = new Set();
+  let files = [];
   try {
-    const raw = fs.readFileSync(DAY1_MANIFEST, 'utf8');
-    const re = /"name":\s*"([^"]+)"/g;
-    let m;
-    while ((m = re.exec(raw))) names.add(m[1].trim().toLowerCase());
+    files = fs.readdirSync(JS_DIR).filter((f) => /^gallery-day\d+-manifest\.js$/i.test(f));
   } catch (_) {
-    /* no day1 manifest yet */
+    return names;
+  }
+  const re = /"name":\s*"([^"]+)"/g;
+  for (const file of files) {
+    try {
+      const raw = fs.readFileSync(path.join(JS_DIR, file), 'utf8');
+      let m;
+      while ((m = re.exec(raw))) names.add(baseName(m[1]));
+    } catch (_) {
+      /* skip unreadable */
+    }
   }
   return names;
 }
@@ -216,9 +230,9 @@ async function main() {
   const all = await listRecursive(folderId, token);
   const media = all.filter((f) => mediaTypeFromMime(f.mimeType, f.name) !== 'other');
 
-  const day1Names = loadDay1Names();
-  const notDay1 = media.filter((f) => !day1Names.has(baseName(f.name)));
-  const afterSkip = notDay1.filter((f) => !isSkipped(f.name));
+  const publishedNames = loadPublishedNames();
+  const notPublished = media.filter((f) => !publishedNames.has(baseName(f.name)));
+  const afterSkip = notPublished.filter((f) => !isSkipped(f.name));
 
   // Deterministic order (by capture date, then name) so dedupe keeps the earliest copy.
   afterSkip.sort((a, b) => {
@@ -237,13 +251,13 @@ async function main() {
     fresh.push(f);
   }
 
-  const alreadyDay1 = media.length - notDay1.length;
-  const skippedBigOrLogo = notDay1.length - afterSkip.length;
+  const alreadyPublished = media.length - notPublished.length;
+  const skippedBigOrLogo = notPublished.length - afterSkip.length;
   const dupRemoved = afterSkip.length - fresh.length;
 
   console.log(
     `Found ${all.length} entries, ${media.length} photos/videos.\n` +
-      `  ${alreadyDay1} already in Day 1, ${skippedBigOrLogo} skipped (logo / large pro-camera), ` +
+      `  ${alreadyPublished} already in gallery manifests, ${skippedBigOrLogo} skipped (logo / large pro-camera), ` +
       `${dupRemoved} duplicate names removed, ${fresh.length} to upload.`
   );
   if (!fresh.length) {

@@ -31,6 +31,7 @@ const NIGERIA_UNITS = [
   { id: 'group5', label: 'Group 5', day: 1, start: '21:00', end: '21:15' },
   { id: 'group6', label: 'Group 6', day: 1, start: '21:00', end: '21:15' },
   { id: 'workers-coordinator', label: 'Workers Coordinator', day: 3, start: '21:00', end: '21:30' },
+  { id: 'internal-leaders', label: 'Internal Leaders Meeting', day: 0, start: '21:30', end: '22:30' },
 ];
 
 const REMINDER_BUCKETS = [
@@ -224,7 +225,7 @@ async function runNigeriaMeetingRemindersJob(admin, mail, opts = {}) {
 
   const hubUrl =
     String(opts.siteBase || settings.siteBase || 'https://prayercityhtx.com').replace(/\/$/, '') +
-    '/ddbs-nig.html#units';
+    '/ng#units';
 
   const undeliverable = await loadUndeliverableEmailSet(admin);
   const now = new Date();

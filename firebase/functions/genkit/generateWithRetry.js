@@ -1,7 +1,5 @@
 'use strict';
 
-const { createAI } = require('./ai');
-
 /** "-latest" alias tracks the current available flash model; keep dated ones as fallback. */
 const DEFAULT_MODEL_CHAIN = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 
@@ -32,7 +30,7 @@ function isRetryableGeminiError(err) {
 }
 
 /**
- * @param {{ prompt: string, schema: import('zod').ZodTypeAny, model?: string, models?: string[] }} opts
+ * @param {{ prompt: string, schema: import('zod').ZodTypeAny, model?: string, models?: string[], maxAttemptsPerModel?: number }} opts
  */
 async function generateStructured(opts) {
   const preferred = String(opts.model || '').trim();
@@ -41,12 +39,14 @@ async function generateStructured(opts) {
     : preferred
       ? [preferred, ...DEFAULT_MODEL_CHAIN.filter((m) => m !== preferred)]
       : DEFAULT_MODEL_CHAIN.slice();
+  const maxAttempts = Math.max(1, Number(opts.maxAttemptsPerModel) || MAX_ATTEMPTS_PER_MODEL);
 
   let lastErr = null;
 
   for (const modelName of chain) {
-    for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_MODEL; attempt++) {
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
+        const { createAI } = require('./ai');
         const ai = createAI({ model: modelName });
         const result = await ai.generate({
           prompt: opts.prompt,
@@ -61,12 +61,12 @@ async function generateStructured(opts) {
         lastErr = err;
         const retryable = isRetryableGeminiError(err);
         console.warn(
-          `[generateStructured] ${modelName} attempt ${attempt + 1}/${MAX_ATTEMPTS_PER_MODEL} failed:`,
+          `[generateStructured] ${modelName} attempt ${attempt + 1}/${maxAttempts} failed:`,
           errorText(err).slice(0, 200)
         );
         if (!retryable) break;
-        if (attempt < MAX_ATTEMPTS_PER_MODEL - 1) {
-          await sleep(Math.min(12000, 1500 * Math.pow(2, attempt)));
+        if (attempt < maxAttempts - 1) {
+          await sleep(Math.min(4000, 800 * Math.pow(2, attempt)));
         }
       }
     }

@@ -145,12 +145,32 @@
     if (copyBtn) copyBtn.addEventListener('click', copyShare);
   }
 
+  function bindStickyBar() {
+    var bar = document.querySelector('.alive-sticky-bar');
+    var register = document.getElementById('register');
+    if (!bar || !register || typeof IntersectionObserver === 'undefined') return;
+
+    var update = function (away) {
+      bar.classList.toggle('is-away', !!away);
+    };
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        var entry = entries[0];
+        update(entry && entry.isIntersecting);
+      },
+      { root: null, threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+    );
+    observer.observe(register);
+  }
+
   function init() {
     tickCountdown();
     setInterval(tickCountdown, 1000);
     var form = $('alive-form');
     if (form) form.addEventListener('submit', onSubmit);
     bindShare();
+    bindStickyBar();
   }
 
   if (document.readyState === 'loading') {

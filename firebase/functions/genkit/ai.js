@@ -1,13 +1,11 @@
 'use strict';
 
-const { genkit } = require('genkit');
-const { googleAI } = require('@genkit-ai/google-genai');
-const { enableFirebaseTelemetry } = require('@genkit-ai/firebase');
-
 let telemetryEnabled = false;
 
 function ensureTelemetry() {
   if (!telemetryEnabled) {
+    // Lazy-load: @genkit-ai/firebase is heavy and must not run during deploy discovery.
+    const { enableFirebaseTelemetry } = require('@genkit-ai/firebase');
     enableFirebaseTelemetry();
     telemetryEnabled = true;
   }
@@ -30,6 +28,8 @@ function createAI(opts = {}) {
   }
   process.env.GOOGLE_GENAI_API_KEY = apiKey;
   ensureTelemetry();
+  const { genkit } = require('genkit');
+  const { googleAI } = require('@genkit-ai/google-genai');
   const modelName = opts.model || 'gemini-2.0-flash';
   return genkit({
     plugins: [googleAI({ apiKey })],

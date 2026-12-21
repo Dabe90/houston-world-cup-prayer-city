@@ -32,6 +32,7 @@ const NIGERIA_UNITS = [
   { id: 'group5', label: 'Group 5', day: 1, start: '21:00', end: '21:15' },
   { id: 'group6', label: 'Group 6', day: 1, start: '21:00', end: '21:15' },
   { id: 'workers-coordinator', label: 'Workers Coordinator', day: 3, start: '21:00', end: '21:30' },
+  { id: 'internal-leaders', label: 'Internal Leaders Meeting', day: 0, start: '21:30', end: '22:30' },
 ];
 
 function parseHm(hm) {
@@ -117,6 +118,24 @@ function meetingInDigestWindow(unit, now = new Date()) {
 
 function noteDocId(unitId, meetingKeyStr) {
   return String(unitId) + '__' + String(meetingKeyStr).replace(/[/.#]/g, '_');
+}
+
+function notesPayloadToText(data) {
+  if (!data) return '';
+  if (Array.isArray(data.actions) && data.actions.length) {
+    return data.actions
+      .map((a) => {
+        const parts = [`[${a.status || 'Open'}]`, a.actionDescription || '(no description)'];
+        if (a.responsibilityName) parts.push('Resp: ' + a.responsibilityName);
+        if (a.dateDue) parts.push('Due: ' + a.dateDue);
+        if (a.category) parts.push('Cat: ' + a.category);
+        if (a.comments) parts.push('Notes: ' + a.comments);
+        if (a.dateCompleted) parts.push('Done: ' + a.dateCompleted);
+        return parts.join(' · ');
+      })
+      .join('\n');
+  }
+  return String(data.content || '').trim();
 }
 
 function escapeHtml(s) {
@@ -241,7 +260,7 @@ async function runNigeriaPostMeetingDigestJob(admin, mail, opts = {}) {
 
   const hubUrl =
     String(opts.siteBase || settings.siteBase || 'https://prayercityhtx.com').replace(/\/$/, '') +
-    '/ddbs-nig.html#units';
+    '/ng#units';
 
   const undeliverable = await loadUndeliverableEmailSet(admin);
   const now = new Date();
@@ -257,7 +276,7 @@ async function runNigeriaPostMeetingDigestJob(admin, mail, opts = {}) {
     if (sentSnap.exists && !opts.force) continue;
 
     const noteSnap = await db.collection('nigeria_unit_meeting_notes').doc(noteDocId(unit.id, meeting.key)).get();
-    const notesContent = noteSnap.exists ? String(noteSnap.data().content || '').trim() : '';
+    const notesContent = noteSnap.exists ? notesPayloadToText(noteSnap.data()) : '';
 
     const attSnap = await db.collection('nigeria_attendance').where('meetingKey', '==', meeting.key).get();
     const attendanceByUid = {};

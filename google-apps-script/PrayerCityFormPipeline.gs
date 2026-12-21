@@ -1046,6 +1046,37 @@ function onOpen() {
   buildPrayerCitySpreadsheetMenu_();
 }
 
+/**
+ * Run once from Apps Script editor if the 🙏 Prayer City menu is missing after reload.
+ * Extensions → Apps Script → select this function → Run.
+ */
+function showPrayerCityMenuNow() {
+  buildPrayerCitySpreadsheetMenu_();
+  alertOrLogMenu_('🙏 Prayer City menu added. Switch back to your spreadsheet tab — it should appear in the menu bar.');
+}
+
+function alertOrLogMenu_(msg) {
+  try {
+    SpreadsheetApp.getUi().alert(msg);
+  } catch (e) {
+    Logger.log(msg);
+  }
+}
+
+/** Run once from Apps Script editor if onOpen never fires (installable open trigger). */
+function installPrayerCityMenuOpenTrigger() {
+  var fn = 'buildPrayerCitySpreadsheetMenu_';
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === fn && t.getEventType() === ScriptApp.EventType.ON_OPEN) {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger(fn).forSpreadsheet(CONFIG.SPREADSHEET_ID).onOpen().create();
+  alertOrLogMenu_(
+    'Installable onOpen trigger is ON.\n\nClose the spreadsheet completely and reopen it — you should see 🙏 Prayer City in the menu bar.'
+  );
+}
+
 /** Single sheet menu (only one onOpen allowed per Apps Script project). */
 function buildPrayerCitySpreadsheetMenu_() {
   SpreadsheetApp.getUi()
@@ -1066,6 +1097,11 @@ function buildPrayerCitySpreadsheetMenu_() {
     .addItem("Past contacts — restore wrongly skipped", "restoreMisclassifiedUndeliverableLeads")
     .addItem("Past contacts — apply email blocklist", "applyEmailBlocklistToPastLeads")
     .addItem("Past contacts — stop repeat failures (Mary + 3-day)", "stopChronicDeliveryFailuresOnPastLeads")
+    .addSeparator()
+    .addItem("Jesus March — sync recipient list", "syncJesusMarchRecipientList")
+    .addItem("Jesus March — send now", "sendJesusMarchOutreach")
+    .addItem("Jesus March — Turn ON Mon/Thu send (7am)", "installJesusMarchScheduleTriggers")
+    .addItem("Jesus March — Turn OFF scheduled send", "removeJesusMarchScheduleTriggers")
     .addSeparator()
     .addItem("SMS — Twilio setup instructions", "showTwilioSetupInstructions")
     .addItem("SMS — send test to my phone", "sendSmsTestToMyPhone")
@@ -1360,7 +1396,8 @@ function handleVolunteerSheetUpdate_(data) {
 
 /**
  * POST JSON from Cloud Function sendDailyVolunteerRoleDigests:
- * { type: "daily_volunteer_digest", secret, email, subject, plainBody, htmlBody? }
+ * { type: "daily_volunteer_digest", secret, email, subject, plainBody, htmlBody?,
+ *   attachPdfFromHtml?, pdfHtml?, pdfBase64?, pdfFilename? }
  */
 function handleDailyVolunteerDigest_(data) {
   if (data.secret !== CONFIG.SELF_SERVE_MAIL_SECRET) {
@@ -1381,6 +1418,14 @@ function handleDailyVolunteerDigest_(data) {
   try {
     var opts = {};
     if (htmlBody) opts.htmlBody = htmlBody;
+    var fromName = String(data.fromName || data.name || "").trim();
+    if (fromName) opts.name = fromName;
+    var replyTo = String(data.replyTo || "").trim();
+    if (replyTo) opts.replyTo = replyTo;
+    // Requires "Send mail as" alias on the account running this script,
+    // OR the script itself must be deployed as give@jesusmarchhtx.com.
+    var fromEmail = String(data.from || data.fromEmail || "").trim();
+    if (fromEmail) opts.from = fromEmail;
     GmailApp.sendEmail(email, subject, plainBody, opts);
   } catch (err) {
     var errMsg = String(err);
@@ -1705,6 +1750,38 @@ function handleVolunteerTshirtSize_(data) {
   return jsonResponse({ ok: true, sheetRow: rowNum || 0, emailed: true });
 }
 
+function doGet() {
+  return jsonResponse({ ok: true, service: "prayer-city-mail" });
+}
+
+/** Owner-only: send this week's all-teams note via Gmail (bypasses the web app). */
+function sendNigeriaAllTeamsAttendanceNow() {
+  var subject = "All teams — weekly attendance (2026-08-31)";
+  var hub = "https://prayercityhtx.com/ng";
+  var plain =
+    "Hi,\n\n" +
+    "Weekly attendance for every Nigeria team (2026-08-31 – 2026-09-06, Nigeria time).\n\n" +
+    "Open the hub for each team's roster, misses, and advised-to-drop standing:\n" +
+    hub +
+    "\n\nDear Daughter Nigeria";
+  var html =
+    '<div style="font-family:system-ui,sans-serif;color:#1e293b;max-width:640px;line-height:1.55">' +
+    '<p style="margin:0 0 4px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#8b3a4a;font-weight:700">All teams summary</p>' +
+    "<p>Hi,</p>" +
+    "<p>Weekly attendance for <strong>every team</strong> (2026-08-31 – 2026-09-06, Nigeria time).</p>" +
+    '<p>Open the <a href="' +
+    hub +
+    '">DDBS Nigeria hub</a> for each team roster, who missed, and who is advised to drop / on final warning.</p>' +
+    "<p>Dear Daughter Nigeria</p></div>";
+  var recipients = ["oluwadasolamiegbewunmi@gmail.com", "abuxberkeley@gmail.com"];
+  var sent = [];
+  for (var i = 0; i < recipients.length; i++) {
+    GmailApp.sendEmail(recipients[i], subject, plain, { htmlBody: html });
+    sent.push(recipients[i]);
+  }
+  return { ok: true, sent: sent };
+}
+
 function doPost(e) {
   var data = {};
   try {
@@ -1715,6 +1792,103 @@ function doPost(e) {
 
   if (data.type === "volunteer_sheet_update") {
     return handleVolunteerSheetUpdate_(data);
+  }
+
+  if (data.type === "jesus_march_send") {
+    if (data.secret !== CONFIG.SELF_SERVE_MAIL_SECRET) {
+      return jsonResponse({ ok: false, error: "unauthorized" });
+    }
+    if (typeof queueJesusMarchSendNow === "function") {
+      return jsonResponse(queueJesusMarchSendNow());
+    }
+    return jsonResponse({ ok: false, error: "jesus_march_unavailable" });
+  }
+
+  if (data.type === "march_signup" || data.type === "add_recipient") {
+    if (data.secret !== CONFIG.SELF_SERVE_MAIL_SECRET) {
+      return jsonResponse({ ok: false, error: "unauthorized" });
+    }
+    if (typeof upsertJesusMarchFormSignup === "function") {
+      return jsonResponse(upsertJesusMarchFormSignup(data));
+    }
+    return jsonResponse({ ok: false, error: "march_signup_unavailable" });
+  }
+
+  if (data.type === "update_overzenia_jack") {
+    if (data.secret !== CONFIG.SELF_SERVE_MAIL_SECRET) {
+      return jsonResponse({ ok: false, error: "unauthorized" });
+    }
+    if (typeof updateOverzeniaAndAddJack === "function") {
+      return jsonResponse({ ok: true, result: updateOverzeniaAndAddJack() });
+    }
+    return jsonResponse({ ok: false, error: "update_fn_unavailable" });
+  }
+
+  if (data.type === "mail_quota_check") {
+    if (data.secret !== CONFIG.SELF_SERVE_MAIL_SECRET) {
+      return jsonResponse({ ok: false, error: "unauthorized" });
+    }
+    var remaining = -1;
+    var quotaErr = "";
+    try {
+      remaining = MailApp.getRemainingDailyQuota();
+    } catch (qe) {
+      quotaErr = String(qe);
+    }
+    return jsonResponse({
+      ok: true,
+      remaining: remaining,
+      error: quotaErr || null,
+      timezone: Session.getScriptTimeZone(),
+      nowIso: new Date().toISOString(),
+    });
+  }
+
+  if (data.type === "mail_probe") {
+    if (data.secret !== CONFIG.SELF_SERVE_MAIL_SECRET) {
+      return jsonResponse({ ok: false, error: "unauthorized" });
+    }
+    var probeEmail = String(data.email || "")
+      .trim()
+      .toLowerCase();
+    if (!probeEmail) {
+      return jsonResponse({ ok: false, error: "missing_email" });
+    }
+    var via = String(data.via || "mailapp").trim().toLowerCase();
+    var remainingBefore = -1;
+    try {
+      remainingBefore = MailApp.getRemainingDailyQuota();
+    } catch (e0) {}
+    try {
+      if (via === "gmailapp") {
+        GmailApp.sendEmail(probeEmail, "Probe GmailApp " + Date.now(), "Probe via GmailApp");
+      } else {
+        MailApp.sendEmail({
+          to: probeEmail,
+          subject: "Probe MailApp " + Date.now(),
+          body: "Probe via MailApp",
+          name: "Prayer City HTX / Dear Daughter Bible Study Group",
+          replyTo: "ddbs.htx@gmail.com",
+        });
+      }
+      var remainingAfter = -1;
+      try {
+        remainingAfter = MailApp.getRemainingDailyQuota();
+      } catch (e1) {}
+      return jsonResponse({
+        ok: true,
+        via: via,
+        remainingBefore: remainingBefore,
+        remainingAfter: remainingAfter,
+      });
+    } catch (err) {
+      return jsonResponse({
+        ok: false,
+        via: via,
+        remainingBefore: remainingBefore,
+        error: String(err),
+      });
+    }
   }
 
   if (data.type === "daily_volunteer_digest") {

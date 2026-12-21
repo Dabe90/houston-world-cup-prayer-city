@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#d6336c" />
+  <meta name="theme-color" content="#3a2419" />
   <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <title>Dear Daughter Nigeria — Bible Study Group</title>
@@ -155,7 +155,7 @@
     /* ===== Matches the Nigeria hub: logo pink, white + cool grey, charcoal, mint ===== */
     @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
     @font-face { font-family: "Outfit"; src: url("/fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-    :root { --green: #d6336c; --green-dark: #b02a5b; --navy: #1f2433; --gold: #d6336c; --gold-soft: #fce8ef; --ink: #1f2433; --muted: #5b6072; --line: #e8e9ef; --bg: #fafafc; --mint: #23796a; --mint-soft: #e4f2ee; --blush: #fff6f9; --shadow: 0 8px 26px rgba(31,36,51,.06); }
+    :root { --green: #7a4a32; --green-dark: #5a3424; --navy: #3a2419; --gold: #7a4a32; --gold-soft: #f3e6d6; --ink: #3a2419; --muted: #6e5c52; --line: #eadfcf; --bg: #fbf6ee; --mint: #23796a; --mint-soft: #e4f2ee; --blush: #fbf5ec; --shadow: 0 8px 26px rgba(58,36,25,.06); }
     html { font-size: 17px; }
     body { font-family: "Nunito", system-ui, sans-serif; }
     .serif, h1, h2, h3, .brand b { font-family: "Outfit", "Nunito", system-ui, sans-serif; letter-spacing: -.02em; }
@@ -166,12 +166,12 @@
     .links a:hover { background: var(--blush); color: var(--green); }
     .pill { min-height: 48px; }
     .pill-green { background: var(--green); box-shadow: none; } .pill-green:hover { background: var(--green-dark); }
-    .pill-ghost { background: #fff; color: var(--green-dark); border: 1.5px solid #f3c7d6; } .pill-ghost:hover { background: var(--blush); }
-    .pill-navy { background: var(--navy); } .pill-navy:hover { background: #3a4157; }
+    .pill-ghost { background: #fff; color: var(--green-dark); border: 1.5px solid #e3cfb5; } .pill-ghost:hover { background: var(--blush); }
+    .pill-navy { background: var(--navy); } .pill-navy:hover { background: #5a4336; }
     .pill-line { color: var(--navy); border-color: var(--line); }
     .pill-white { background: var(--green); color: #fff; } .pill-white:hover { background: var(--green-dark); }
-    .hero { color: var(--ink); background: radial-gradient(620px 420px at 90% 10%, rgba(214,51,108,.12), transparent 65%), radial-gradient(520px 380px at 0% 100%, rgba(46,156,138,.08), transparent 65%), linear-gradient(180deg, #fff6f9, #fff 75%); border-bottom: 1px solid var(--line); }
-    .hero::after { background-image: radial-gradient(rgba(214,51,108,.14) 1.2px, transparent 1.5px); }
+    .hero { color: var(--ink); background: radial-gradient(620px 420px at 90% 10%, rgba(122,74,50,.12), transparent 65%), radial-gradient(520px 380px at 0% 100%, rgba(46,156,138,.08), transparent 65%), linear-gradient(180deg, #fbf5ec, #fff 75%); border-bottom: 1px solid var(--line); }
+    .hero::after { background-image: radial-gradient(rgba(122,74,50,.14) 1.2px, transparent 1.5px); }
     .hero h1 { font-weight: 800; font-size: clamp(2.4rem, 8vw, 4.3rem); line-height: 1.03; max-width: 15ch; color: var(--ink); }
     .hero h1 .thin { display: block; font-weight: 300; }
     .hero p.lead { color: var(--muted); }
@@ -180,24 +180,24 @@
     .goal { display: grid; gap: 12px; width: 100%; max-width: 34rem; background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 18px 20px; box-shadow: var(--shadow); backdrop-filter: none; }
     .goal p { color: var(--muted); font-size: .95rem; } .goal p strong { color: var(--ink); font-family: "Outfit", sans-serif; font-size: 1.3rem; }
     .cd { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
-    .cd div { background: var(--blush); border: 1px solid #f7d5e1; border-radius: 16px; padding: 12px 6px; }
+    .cd div { background: var(--blush); border: 1px solid #eadbc6; border-radius: 16px; padding: 12px 6px; }
     .cd b { font-family: "Outfit", sans-serif; font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 800; color: var(--green); line-height: 1; }
     .cd span { color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .06em; }
     .sec-head h2, .about h2 { font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.6rem); }
-    .tile { border-radius: 22px; } .tile:hover { border-color: #f3c7d6; box-shadow: 0 12px 28px rgba(31,36,51,.08); }
+    .tile { border-radius: 22px; } .tile:hover { border-color: #e3cfb5; box-shadow: 0 12px 28px rgba(58,36,25,.08); }
     .tile h3 { font-size: 1.05rem; } .tile p { font-size: .92rem; } .tile .go { color: var(--green); font-size: .85rem; }
     .i-green, .i-rose, .i-violet, .i-gold { background: var(--gold-soft); color: var(--green); }
-    .i-navy, .i-teal { background: #f4f5f9; color: #3a4157; }
-    .feature { background: #1f2433; }
-    .feature .tag { background: rgba(214,51,108,.2); color: #ffb3cb; letter-spacing: .06em; }
+    .i-navy, .i-teal { background: #f6efe4; color: #5a4336; }
+    .feature { background: #3a2419; }
+    .feature .tag { background: rgba(122,74,50,.2); color: #ecd3b2; letter-spacing: .06em; }
     .feature .body { grid-column: 1 / -1; } .feature { grid-template-columns: 1fr !important; }
     .feature .pill-white { background: var(--green); color: #fff; }
     .steps li::before, .steps li:nth-child(2)::before, .steps li:nth-child(3)::before { background: var(--ink); }
     .steps li { border-radius: 22px; }
     .about img { border-radius: 200px 200px 24px 24px; max-height: 460px; }
-    input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(214,51,108,.14); }
-    .help .box { background: var(--blush); border-color: #f7d5e1; color: var(--ink); } .help .box strong { color: var(--green-dark); }
-    footer { background: #1f2433; }
+    input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(122,74,50,.14); }
+    .help .box { background: var(--blush); border-color: #eadbc6; color: var(--ink); } .help .box strong { color: var(--green-dark); }
+    footer { background: #3a2419; }
     @media (max-width: 639px) { .hide-sm { display: none !important; } .hero .wrap { padding-top: 24px; padding-bottom: 40px; } }
     .prog { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; pointer-events: none; }
     .prog span { display: block; height: 100%; background: var(--green); transform: scaleX(0); transform-origin: 0 50%; }
@@ -208,19 +208,25 @@
     .hello { background: var(--bg); }
     .hello-grid { display: grid; gap: 22px; align-items: center; }
     .hnote { background: #fffbea; border: 1px solid #f3e7b5; border-radius: 24px; padding: 24px; box-shadow: var(--shadow); }
-    .hnote .dots { display: flex; gap: 6px; margin: 0 0 14px; } .hnote .dots span { width: 11px; height: 11px; border-radius: 50%; background: #f3c7d6; }
+    .hnote .dots { display: flex; gap: 6px; margin: 0 0 14px; } .hnote .dots span { width: 11px; height: 11px; border-radius: 50%; background: #e3cfb5; }
     .hnote .dots span:nth-child(2) { background: #f0dea0; } .hnote .dots span:nth-child(3) { background: #bfe3da; }
     .hnote h2 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 800; }
     .hnote p { margin: 0; color: var(--muted); }
     .apps { display: grid; gap: 12px; }
     .app { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); text-decoration: none; transition: transform .15s, box-shadow .15s; }
-    .app:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,36,51,.08); }
+    .app:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(58,36,25,.08); }
     .app b { display: block; } .app small { color: var(--muted); }
     .app-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; color: #fff; flex: none; }
     .app-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .app-ico.ig { background: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af); } .app-ico.mail { background: var(--green); }
     @media (min-width: 860px) { .hello-grid { grid-template-columns: 1.2fr 1fr; } .hnote { transform: rotate(-1deg); } }
     @media (prefers-reduced-motion: reduce) { .prog { display: none; } }
+    .hero { background: radial-gradient(620px 420px at 90% 10%, rgba(200,135,62,.16), transparent 65%), linear-gradient(180deg, #f6ecdd, #fbf6ee 75%) !important; isolation: isolate; }
+    .hero::before { content: ""; position: absolute; z-index: 0; width: 520px; height: 520px; right: -160px; top: -200px; border-radius: 50%; border: 34px solid rgba(122,74,50,.07); box-shadow: 0 0 0 70px rgba(122,74,50,.035); pointer-events: none; }
+    .live .dot { background: #c8873e !important; box-shadow: 0 0 0 4px rgba(200,135,62,.2) !important; }
+    .feature { position: relative; overflow: hidden; isolation: isolate; }
+    .feature::after { content: ""; position: absolute; z-index: -1; width: 380px; height: 380px; right: -110px; top: -150px; border-radius: 50%; border: 34px solid rgba(233,199,158,.10); box-shadow: 0 0 0 56px rgba(233,199,158,.05); }
+    .cd div { background: #fbf5ec !important; border-color: #eadbc6 !important; }
   </style>
 </head>
 <body>

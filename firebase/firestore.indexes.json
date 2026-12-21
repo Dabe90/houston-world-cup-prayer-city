@@ -7,6 +7,46 @@
         { "fieldPath": "uid", "order": "ASCENDING" },
         { "fieldPath": "checkedInAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "nigeria_meeting_actions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "responsibilityUid", "order": "ASCENDING" },
+        { "fieldPath": "open", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "nigeria_meeting_actions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "responsibilityUids", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "open", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "nigeria_meeting_actions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "unitId", "order": "ASCENDING" },
+        { "fieldPath": "open", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "nigeria_meeting_actions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "open", "order": "ASCENDING" },
+        { "fieldPath": "dateDue", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "alive_hangout_rsvps",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "edition", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

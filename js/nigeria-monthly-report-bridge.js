@@ -33,7 +33,7 @@
       var month = ($('report-month') && $('report-month').value) || new Date().getMonth() + 1;
 
       functions
-        .httpsCallable('getNigeriaAttendanceForReport')({
+        .httpsCallable('getNigeriaAttendanceForReport', { timeout: 45000 })({
           reportYear: parseInt(year, 10),
           reportMonth: parseInt(month, 10),
         })
@@ -55,13 +55,14 @@
           var year = $('report-year').value;
           var month = $('report-month').value;
           functions
-            .httpsCallable('getNigeriaAttendanceForReport')({
+            .httpsCallable('getNigeriaAttendanceForReport', { timeout: 45000 })({
               reportYear: parseInt(year, 10),
               reportMonth: parseInt(month, 10),
             })
             .then(function (res) {
               applyStats(res.data);
-            });
+            })
+            .catch(function () {});
         });
       }
     });
