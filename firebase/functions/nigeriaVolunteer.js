@@ -1505,11 +1505,19 @@ const getNigeriaFamilyAddCandidates = onCall(
       .trim()
       .toLowerCase()
       .slice(0, 80);
+    const listMode = String(request.data?.list || 'search')
+      .trim()
+      .toLowerCase();
 
     const snap = await db.collection('nigeria_volunteers').limit(900).get();
+    const emailToVolunteer = new Map();
     let candidates = [];
     snap.docs.forEach((doc) => {
       const d = doc.data() || {};
+      const em = normalizeEmail(d.email);
+      if (em) {
+        emailToVolunteer.set(em, { uid: doc.id, data: d });
+      }
       const units = normalizeProfileUnits(d);
       if (units.some((u) => u.unitId === unitId)) return;
       const other = otherFamilyMembership(units, unitId);
@@ -1524,6 +1532,7 @@ const getNigeriaFamilyAddCandidates = onCall(
         inOtherFamily: other
           ? { unitId: other.unitId, unitLabel: other.unitLabel || other.unitId }
           : null,
+        source: 'hub',
       });
     });
 
@@ -1538,7 +1547,71 @@ const getNigeriaFamilyAddCandidates = onCall(
     if (!canCoord && !isSuper) {
       candidates = candidates.filter((c) => !c.inOtherFamily);
     }
-    return { ok: true, candidates: candidates.slice(0, 80), count: candidates.length };
+
+    const maxCandidates = listMode === 'all' ? 200 : 80;
+    const outCandidates =
+      listMode === 'search' && !q
+        ? []
+        : candidates.slice(0, maxCandidates);
+
+    let newSignups = [];
+    if (listMode === 'new' || listMode === 'all') {
+      const signupSnap = await db
+        .collection('nigeria_member_signups')
+        .orderBy('createdAt', 'desc')
+        .limit(50)
+        .get();
+      newSignups = signupSnap.docs.map((doc) => {
+        const d = doc.data() || {};
+        const email = String(d.email || '').trim();
+        const em = normalizeEmail(email);
+        const vol = em ? emailToVolunteer.get(em) : null;
+        let inOtherFamily = null;
+        let alreadyInThisFamily = false;
+        if (vol) {
+          const units = normalizeProfileUnits(vol.data);
+          alreadyInThisFamily = units.some((u) => u.unitId === unitId);
+          const other = otherFamilyMembership(units, unitId);
+          if (other) {
+            inOtherFamily = {
+              unitId: other.unitId,
+              unitLabel: other.unitLabel || other.unitId,
+            };
+          }
+        }
+        const createdAt =
+          d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toISOString() : null;
+        return {
+          signupId: doc.id,
+          name: String(d.name || '').trim() || 'New signup',
+          email,
+          phone: String(d.phone || '').trim(),
+          city: String(d.city || '').trim(),
+          createdAt,
+          uid: vol ? vol.uid : null,
+          hubReady: !!vol,
+          alreadyInThisFamily,
+          inOtherFamily,
+        };
+      });
+      if (q) {
+        newSignups = newSignups.filter((s) => {
+          const hay = (s.name + ' ' + s.email + ' ' + s.phone).toLowerCase();
+          return hay.indexOf(q) >= 0;
+        });
+      }
+      if (!canCoord && !isSuper) {
+        newSignups = newSignups.filter((s) => !s.inOtherFamily && !s.alreadyInThisFamily);
+      }
+    }
+
+    return {
+      ok: true,
+      candidates: outCandidates,
+      newSignups,
+      count: outCandidates.length,
+      newCount: newSignups.length,
+    };
   }
 );
 

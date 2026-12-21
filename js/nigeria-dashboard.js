@@ -3202,16 +3202,21 @@
     return (
       '<div class="family-add-panel mb-4 rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50/40 p-3 sm:p-4" data-unit-id="' +
       escapeHtml(c.unitId) +
+      '" data-unit-label="' +
+      escapeHtml(c.unitLabel) +
       '">' +
       '<div class="flex items-start gap-2 mb-2">' +
       '<span class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="fas fa-user-plus"></i></span>' +
       '<div><h5 class="text-sm font-bold text-slate-900">Add family members</h5>' +
-      '<p class="text-[11px] text-slate-600 leading-snug">Search hub workers and add them to <strong>' +
-      escapeHtml(c.unitLabel) +
-      '</strong>. Each person can belong to one family.</p></div></div>' +
-      '<input type="search" class="family-add-search w-full rounded-xl border border-amber-200/80 bg-white px-3 py-2 text-sm" placeholder="Search name, email, or phone…" autocomplete="off" />' +
-      '<div class="family-add-results mt-2 space-y-1.5 max-h-[min(240px,40vh)] overflow-y-auto"></div>' +
-      '<p class="family-add-hint text-[10px] text-slate-500 mt-2 hidden">Type at least 2 characters to search.</p>' +
+      '<p class="text-[11px] text-slate-600 leading-snug">Search, browse <strong>all hub members</strong>, or pick from <strong>new sign-ups</strong> — then tap <strong>Add</strong>.</p></div></div>' +
+      '<div class="flex flex-wrap gap-1 mb-2">' +
+      '<button type="button" class="family-list-tab text-[11px] font-semibold rounded-lg px-2.5 py-1 bg-white border border-amber-300 text-amber-900" data-mode="search">Search</button>' +
+      '<button type="button" class="family-list-tab text-[11px] font-semibold rounded-lg px-2.5 py-1 bg-white/60 border border-amber-200 text-slate-600" data-mode="all">All members</button>' +
+      '<button type="button" class="family-list-tab text-[11px] font-semibold rounded-lg px-2.5 py-1 bg-white/60 border border-amber-200 text-slate-600" data-mode="new">New sign-ups</button>' +
+      '</div>' +
+      '<input type="search" class="family-add-search w-full rounded-xl border border-amber-200/80 bg-white px-3 py-2 text-sm" placeholder="Filter list or type to search…" autocomplete="off" />' +
+      '<div class="family-add-results mt-2 space-y-1.5 max-h-[min(280px,45vh)] overflow-y-auto"></div>' +
+      '<p class="family-add-hint text-[10px] text-slate-500 mt-2">Search: type 2+ letters. <strong>All members</strong> / <strong>New sign-ups</strong>: open tab to load the list.</p>' +
       '</div>'
     );
   }
@@ -3246,6 +3251,81 @@
     );
   }
 
+  function renderFamilyNewSignupRow(c, signup) {
+    if (signup.alreadyInThisFamily) {
+      return (
+        '<div class="family-candidate flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 px-2.5 py-2 opacity-70">' +
+        '<div class="min-w-0 flex-1"><p class="text-sm font-semibold truncate">' +
+        escapeHtml(signup.name) +
+        '</p><p class="text-[10px] text-emerald-800">Already in your family</p></div></div>'
+      );
+    }
+    var blocked = signup.inOtherFamily;
+    var noHub = !signup.hubReady || !signup.uid;
+    return (
+      '<div class="family-candidate flex items-center gap-2 rounded-lg border border-violet-200 bg-violet-50/40 px-2.5 py-2">' +
+      '<div class="min-w-0 flex-1">' +
+      '<p class="text-sm font-semibold text-slate-900 truncate">' +
+      escapeHtml(signup.name) +
+      ' <span class="text-[9px] font-bold uppercase text-violet-700">New</span></p>' +
+      '<p class="text-[10px] text-slate-500 truncate">' +
+      escapeHtml(signup.email || signup.phone || '') +
+      '</p>' +
+      (signup.city ? '<p class="text-[10px] text-slate-500">' + escapeHtml(signup.city) + '</p>' : '') +
+      (noHub
+        ? '<p class="text-[10px] text-violet-800 mt-0.5">Not on hub yet — welcome them, then add when they sign in</p>'
+        : blocked
+          ? '<p class="text-[10px] text-amber-800 mt-0.5">In ' +
+            escapeHtml(blocked.unitLabel) +
+            ' — coordinator must move</p>'
+          : '') +
+      '</div>' +
+      (noHub
+        ? '<span class="text-[10px] text-slate-400 shrink-0">Pending</span>'
+        : blocked
+          ? '<span class="text-[10px] text-slate-400 shrink-0">Locked</span>'
+          : '<button type="button" class="family-add-btn shrink-0 text-[11px] font-semibold rounded-lg bg-ng-green text-white px-2.5 py-1 hover:bg-emerald-700" data-unit-id="' +
+            escapeHtml(c.unitId) +
+            '" data-uid="' +
+            escapeHtml(signup.uid) +
+            '">Add</button>') +
+      '</div>'
+    );
+  }
+
+  function bindFamilyAddButtons(panel, ctx) {
+    panel.querySelectorAll('.family-add-btn').forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        var targetUid = btn.getAttribute('data-uid');
+        var uidUnit = btn.getAttribute('data-unit-id');
+        var row = btn.closest('.family-candidate');
+        var name =
+          row && row.querySelector('.font-semibold')
+            ? row.querySelector('.font-semibold').textContent.replace(/\s*NEW\s*$/i, '').trim()
+            : 'this person';
+        if (!window.confirm('Add ' + name + ' to ' + (ctx.unitLabel || 'your family') + '?')) return;
+        btn.disabled = true;
+        btn.textContent = 'Adding…';
+        hubCallable('setNigeriaMemberRole', 45000)({
+          unitId: uidUnit,
+          targetUid: targetUid,
+          role: 'member',
+        })
+          .then(function () {
+            setStatus('Family member added.', 'success');
+            softReloadDashboard();
+          })
+          .catch(function (err) {
+            window.alert((err && err.message) || 'Could not add member.');
+            btn.disabled = false;
+            btn.textContent = 'Add';
+          });
+      });
+    });
+  }
+
   var familyAddSearchTimer = null;
 
   function bindFamilyAddPanels(wrap) {
@@ -3254,83 +3334,108 @@
       if (panel.dataset.bound) return;
       panel.dataset.bound = '1';
       var unitId = panel.getAttribute('data-unit-id');
+      var unitLabel = panel.getAttribute('data-unit-label') || unitId;
       var search = panel.querySelector('.family-add-search');
       var results = panel.querySelector('.family-add-results');
       var hint = panel.querySelector('.family-add-hint');
       if (!search || !results || !unitId) return;
+      var mode = 'search';
+      var ctx = { unitId: unitId, unitLabel: unitLabel };
 
-      function runSearch() {
-        var q = search.value.trim();
-        if (q.length < 2) {
-          results.innerHTML = '';
-          if (hint) {
-            hint.classList.toggle('hidden', q.length === 0);
+      function setMode(next) {
+        mode = next;
+        panel.querySelectorAll('.family-list-tab').forEach(function (tab) {
+          var on = tab.getAttribute('data-mode') === mode;
+          tab.classList.toggle('border-amber-300', on);
+          tab.classList.toggle('text-amber-900', on);
+          tab.classList.toggle('bg-white', on);
+          tab.classList.toggle('border-amber-200', !on);
+          tab.classList.toggle('text-slate-600', !on);
+          tab.classList.toggle('bg-white/60', !on);
+        });
+        if (mode === 'search') {
+          search.placeholder = 'Filter list or type to search…';
+          if (search.value.trim().length >= 2) loadList();
+          else results.innerHTML = '';
+        } else if (mode === 'all') {
+          search.placeholder = 'Optional filter on all members…';
+          loadList();
+        } else {
+          search.placeholder = 'Optional filter on new sign-ups…';
+          loadList();
+        }
+      }
+
+      function paintCandidates(list, newSignups) {
+        list = list || [];
+        newSignups = newSignups || [];
+        var html = '';
+        if ((mode === 'new' || mode === 'all') && newSignups.length) {
+          html +=
+            '<p class="text-[10px] font-bold uppercase tracking-wide text-violet-700 px-0.5">New sign-ups</p>';
+          html += newSignups
+            .map(function (s) {
+              return renderFamilyNewSignupRow(ctx, s);
+            })
+            .join('');
+        }
+        if ((mode === 'all' || mode === 'search') && list.length) {
+          if (mode === 'all' && html) {
+            html +=
+              '<p class="text-[10px] font-bold uppercase tracking-wide text-slate-600 px-0.5 mt-3">All hub members</p>';
           }
+          html += list
+            .map(function (p) {
+              return renderFamilyCandidateRow(ctx, p);
+            })
+            .join('');
+        }
+        if (!html) {
+          results.innerHTML =
+            '<p class="text-xs text-slate-500 py-2">' +
+            (mode === 'new'
+              ? 'No new sign-ups match.'
+              : mode === 'all'
+                ? 'No members available to add (everyone may already be in a family).'
+                : 'Type at least 2 characters to search.') +
+            '</p>';
           return;
         }
-        if (hint) hint.classList.add('hidden');
+        results.innerHTML = html;
+        bindFamilyAddButtons(panel, ctx);
+      }
+
+      function loadList() {
+        var q = search.value.trim();
+        if (mode === 'search' && q.length < 2) {
+          results.innerHTML = '';
+          return;
+        }
         results.innerHTML =
-          '<p class="text-xs text-slate-500 py-3 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>Searching…</p>';
-        hubCallable('getNigeriaFamilyAddCandidates', 60000)({ unitId: unitId, q: q })
+          '<p class="text-xs text-slate-500 py-3 text-center"><i class="fas fa-spinner fa-spin mr-1"></i>Loading…</p>';
+        hubCallable('getNigeriaFamilyAddCandidates', 60000)({
+          unitId: unitId,
+          q: q,
+          list: mode === 'search' ? 'search' : mode,
+        })
           .then(function (res) {
-            var list = (res.data && res.data.candidates) || [];
-            if (!list.length) {
-              results.innerHTML =
-                '<p class="text-xs text-slate-500 py-2">No matches. They need a Nigeria hub profile first.</p>';
-              return;
-            }
-            var ctx = { unitId: unitId, unitLabel: panel.closest('.my-members-unit') ? '' : unitId };
-            var details = panel.closest('details.my-members-unit');
-            if (details) {
-              var title = details.querySelector('.font-semibold');
-              if (title) ctx.unitLabel = title.textContent;
-            }
-            results.innerHTML = list
-              .map(function (p) {
-                return renderFamilyCandidateRow(ctx, p);
-              })
-              .join('');
-            results.querySelectorAll('.family-add-btn').forEach(function (btn) {
-              btn.addEventListener('click', function () {
-                var targetUid = btn.getAttribute('data-uid');
-                var uidUnit = btn.getAttribute('data-unit-id');
-                var row = btn.closest('.family-candidate');
-                var name =
-                  row && row.querySelector('.font-semibold')
-                    ? row.querySelector('.font-semibold').textContent
-                    : 'this person';
-                if (!window.confirm('Add ' + name + ' to your family?')) return;
-                btn.disabled = true;
-                btn.textContent = 'Adding…';
-                hubCallable('setNigeriaMemberRole', 45000)({
-                  unitId: uidUnit,
-                  targetUid: targetUid,
-                  role: 'member',
-                })
-                  .then(function () {
-                    setStatus('Family member added.', 'success');
-                    softReloadDashboard();
-                  })
-                  .catch(function (err) {
-                    window.alert((err && err.message) || 'Could not add member.');
-                    btn.disabled = false;
-                    btn.textContent = 'Add';
-                  });
-              });
-            });
+            paintCandidates((res.data && res.data.candidates) || [], (res.data && res.data.newSignups) || []);
           })
           .catch(function (err) {
             results.innerHTML =
-              '<p class="text-xs text-red-600 py-2">' + escapeHtml((err && err.message) || 'Search failed') + '</p>';
+              '<p class="text-xs text-red-600 py-2">' + escapeHtml((err && err.message) || 'Load failed') + '</p>';
           });
       }
 
+      panel.querySelectorAll('.family-list-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setMode(tab.getAttribute('data-mode') || 'search');
+        });
+      });
+
       search.addEventListener('input', function () {
         clearTimeout(familyAddSearchTimer);
-        familyAddSearchTimer = setTimeout(runSearch, 320);
-      });
-      search.addEventListener('focus', function () {
-        if (search.value.trim().length >= 2) runSearch();
+        familyAddSearchTimer = setTimeout(loadList, 320);
       });
     });
   }
@@ -3356,7 +3461,7 @@
       if (familyLead) {
         return (
           familyAdd +
-          '<p class="text-xs text-slate-600">No family members yet — search above to add people.</p>'
+          '<p class="text-xs text-slate-600">No family members yet — use Search, All members, or New sign-ups above.</p>'
         );
       }
       if (canPromoteWorkers) {
