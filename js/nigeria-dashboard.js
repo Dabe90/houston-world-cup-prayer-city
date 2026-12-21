@@ -20,6 +20,23 @@
     'abuxberkeley@gmail.com': true,
     'ddbs.htx@gmail.com': true,
   };
+  /** Mirrors firebase/functions/lib/adminAuth.js WORKERS_COORDINATOR_LEADER_EMAILS */
+  var WORKERS_COORDINATOR_LEADER_EMAILS = {
+    'abuxberkeley@gmail.com': true,
+    'ddbs.htx@gmail.com': true,
+    'oluwadasolamiegbewunmi@gmail.com': true,
+    'lizojenor1@gmail.com': true,
+  };
+
+  function signedInEmail() {
+    return String((auth && auth.currentUser && auth.currentUser.email) || '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function isWorkersCoordinatorLeaderEmailClient() {
+    return !!WORKERS_COORDINATOR_LEADER_EMAILS[signedInEmail()];
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -596,7 +613,10 @@
       eligible: true,
       isSuperUser: isSuperUser,
       canPromoteWorkers:
-        isSuperUser || workforceAccessLocal(profile, isSuperUser).canApprove,
+        isSuperUser ||
+        isWorkersCoordinatorLeaderEmailClient() ||
+        isWorkersCoordinatorUnitLeader(profile) ||
+        workforceAccessLocal(profile, isSuperUser).canApprove,
       canViewMemberSignups: canViewMemberSignupsLocal(profile, isSuperUser),
       workforceAccess: workforceAccessLocal(profile, isSuperUser),
       profile: Object.assign({}, profile, { units: units, unitIds: unitIds }),
@@ -1000,11 +1020,20 @@
     }
   }
 
+  function isWorkersCoordinatorUnitLeader(profile) {
+    return normalizeProfileUnits(profile).some(function (u) {
+      return u.unitId === 'workers-coordinator' && u.role === 'leader';
+    });
+  }
+
   function canPromoteWorkersInHub(data) {
+    if (isClientSuperUser() || isWorkersCoordinatorLeaderEmailClient()) return true;
     if (!data) return false;
     if (data.isSuperUser) return true;
     if (data.canPromoteWorkers) return true;
-    return !!(data.workforceAccess && data.workforceAccess.canApprove);
+    if (data.workforceAccess && data.workforceAccess.canApprove) return true;
+    if (data.profile && isWorkersCoordinatorUnitLeader(data.profile)) return true;
+    return false;
   }
 
   function isGroupUnitId(unitId) {
@@ -3283,9 +3312,29 @@
 
   var coordinatorWorkersCache = null;
 
+  function mountCoordinatorWorkersPanel() {
+    var host = $('coordinator-workers-host');
+    if (!host) return;
+    show(host);
+    if (!host.getAttribute('data-mounted')) {
+      host.innerHTML = coordinatorDirectoryShell();
+      host.setAttribute('data-mounted', '1');
+    }
+    loadCoordinatorWorkersDirectory();
+  }
+
+  function hideCoordinatorWorkersPanel() {
+    var host = $('coordinator-workers-host');
+    if (!host) return;
+    hide(host);
+    host.innerHTML = '';
+    host.removeAttribute('data-mounted');
+    coordinatorWorkersCache = null;
+  }
+
   function coordinatorDirectoryShell() {
     return (
-      '<div id="coordinator-workers-panel" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">' +
+      '<div id="coordinator-workers-panel" class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">' +
       '<h4 class="font-semibold text-slate-900 mb-1"><i class="fas fa-id-badge text-brand mr-2"></i>All workers</h4>' +
       '<p class="text-xs text-slate-600 mb-3">Everyone with a Nigeria hub profile. Pick any unit (including empty Group 5 &amp; 6) and assign as <strong>member</strong> or <strong>leader</strong>.</p>' +
       '<input type="search" id="coord-workers-search" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm mb-3" placeholder="Search name, email, or phone…" autocomplete="off" />' +
@@ -3453,9 +3502,19 @@
     var list = $('my-members-list');
     if (!list) return;
     var promote = canPromoteWorkersInHub(data);
+    if (promote) {
+      mountCoordinatorWorkersPanel();
+    } else {
+      hideCoordinatorWorkersPanel();
+    }
     var leaders = leaderUnitContexts(data);
     if (!leaders.length && !promote) {
       list.innerHTML = '<p class="text-slate-500">No unit leadership yet.</p>';
+      return;
+    }
+    if (!leaders.length && promote) {
+      list.innerHTML =
+        '<p class="text-xs text-slate-500">Unit rosters load below once you expand a team. Use <strong>All workers</strong> above to assign people first.</p>';
       return;
     }
     // Your units first, then Group browse cards; only auto-open the first real unit
@@ -3470,9 +3529,7 @@
     });
 
     function paintRosters() {
-      list.innerHTML =
-        (promote ? coordinatorDirectoryShell() : '') +
-        leaders
+      var rosterHtml = leaders
         .map(function (c, i) {
           var rosterBlock = teamRosterHtml(
             c,
@@ -3505,7 +3562,7 @@
           );
         })
         .join('');
-      if (promote) loadCoordinatorWorkersDirectory();
+      list.innerHTML = rosterHtml;
       bindRosterManage(list);
     }
 
@@ -3547,10 +3604,11 @@
         })
         .catch(function (err) {
           console.error('getNigeriaMyMembersRosters', err);
+          if (promote) mountCoordinatorWorkersPanel();
           list.innerHTML =
             '<p class="text-sm text-red-600 py-4">Could not load member lists. ' +
             escapeHtml((err && err.message) || '') +
-            '</p>';
+            ' You can still assign workers using <strong>All workers</strong> above.</p>';
         });
       return;
     }
@@ -4171,6 +4229,11 @@
     updateMyMembersTabVisibility(data);
     updateNewMembersTabVisibility(data);
     updateWorkforceTabVisibility(data);
+    if (canPromoteWorkersInHub(data)) {
+      mountCoordinatorWorkersPanel();
+    } else {
+      hideCoordinatorWorkersPanel();
+    }
     switchTab(activeTab);
   }
 
