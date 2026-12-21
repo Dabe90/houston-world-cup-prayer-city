@@ -189,7 +189,6 @@
       label: 'Global Quality Manager',
       summary: 'Makes sure every major DDBS program is fully ready before it happens, by walking through it with the organising unit.',
       roleGuide: {
-        holder: 'Ozi',
         focus: 'Readiness',
         purpose: 'Make sure every major DDBS program is fully ready before it happens, by walking through it with the organising unit.',
         duties: [
@@ -223,7 +222,6 @@
       label: 'Global Product Manager',
       summary: 'Makes sure everything DDBS creates is of high standard and works for members in any country.',
       roleGuide: {
-        holder: 'Oyewunmi',
         focus: 'Standard',
         purpose: 'Make sure everything DDBS creates is of high standard, consistent, and usable by members in any country.',
         duties: [

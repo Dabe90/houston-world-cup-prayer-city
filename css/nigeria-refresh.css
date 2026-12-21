@@ -1029,3 +1029,5 @@ body { background: #fbf6ee !important; }
 .family-leader-guide [class*="bg-teal-100"] { background: var(--rose-soft) !important; color: var(--rose) !important; }
 .family-leader-guide [class*="border-teal"] { border-color: var(--line) !important; }
 .family-guide-link-quiet { background: #fbf6ee !important; color: var(--rose-deep) !important; border: 1.5px solid var(--line); }
+#home-global-roles .family-leader-guide { position: static !important; padding: 22px 24px !important; }
+@media (min-width: 900px) { #home-global-roles .family-leader-guide ol { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px 24px; } #home-global-roles .family-leader-guide ol > li { margin: 0 !important; } }

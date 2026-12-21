@@ -2913,6 +2913,7 @@
     var seen = {};
     return (data.unitContexts || [])
       .map(function (c) {
+        if (!c || c.browseOnly || c.rosterOnly) return '';
         var u = NigeriaUnits.getUnit(c.unitId);
         var g = u && u.roleGuide;
         if (!g || seen[c.unitId]) return '';
@@ -2942,11 +2943,15 @@
 
   function renderGlobalRoles(data) {
     var html = globalRoleCardsHtml(data);
+    // Assigned family leaders also get their family guide on Home (it stays under My members too).
+    var famCtx = primaryFamilyLeaderContext(data);
+    var famHtml = famCtx ? familyLeaderResponsibilitiesAside(famCtx) : '';
     ['home-global-roles', 'units-global-roles'].forEach(function (id) {
       var el = $(id);
       if (!el) return;
-      el.innerHTML = html;
-      el.classList.toggle('hidden', !html);
+      var out = id === 'home-global-roles' ? famHtml + html : html;
+      el.innerHTML = out;
+      el.classList.toggle('hidden', !out);
     });
   }
 
@@ -3287,7 +3292,7 @@
       '<span><strong class="text-slate-900">Mobilize for the main activities.</strong> Rally your family for Bible study, programs, fasts, outreaches, and hub activities.</span></li>' +
       '</ol>' +
       '<p class="mt-3 flex flex-wrap gap-2"><a href="/docs/ddbs-families-guide.pdf" target="_blank" rel="noopener" class="family-guide-link"><i class="fas fa-file-pdf" aria-hidden="true"></i> Read the full families guide (PDF)</a><a href="/images/ddbs-nigeria/roles/ddbs-families.png" target="_blank" rel="noopener" download class="family-guide-link family-guide-link-quiet"><i class="fas fa-image" aria-hidden="true"></i> Families card</a></p>' +
-      '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> in your family card above to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
+      '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> under My members to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
       '</aside>'
     );
   }
