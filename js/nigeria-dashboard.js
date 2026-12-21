@@ -1107,6 +1107,28 @@
     });
   }
 
+  /** When dashboard rosters are empty but user is coordinator — still show unit accordions. */
+  function coordinatorFallbackUnitContexts(data) {
+    var fromServer = (data && data.unitContexts ? data.unitContexts : []).filter(function (c) {
+      return c.browseOnly === true;
+    });
+    if (fromServer.length) return fromServer;
+    if (!window.NigeriaUnits || !NigeriaUnits.NIGERIA_UNITS) return [];
+    return NigeriaUnits.NIGERIA_UNITS.filter(function (u) {
+      return u.id && u.id !== 'internal-leaders';
+    }).map(function (u) {
+      return {
+        unitId: u.id,
+        unitLabel: u.label,
+        role: 'leader',
+        browseOnly: true,
+        isLeaderView: true,
+        rosterDeferred: true,
+        teamRoster: null,
+      };
+    });
+  }
+
   function updateMyMembersTabVisibility(data) {
     var btn = $('tab-btn-my-members');
     if (!btn) return;
@@ -3789,8 +3811,8 @@
   function coordinatorDirectoryShell() {
     return (
       '<div id="coordinator-workers-panel" class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">' +
-      '<h4 class="font-semibold text-slate-900 mb-1"><i class="fas fa-id-badge text-brand mr-2"></i>All workers</h4>' +
-      '<p class="text-xs text-slate-600 mb-3">Everyone with a Nigeria hub profile. Pick any unit (including empty Group 5 &amp; 6) and assign as <strong>member</strong> or <strong>leader</strong>.</p>' +
+      '<h4 class="font-semibold text-slate-900 mb-1"><i class="fas fa-id-badge text-brand mr-2"></i>All workers — assign &amp; remove</h4>' +
+      '<p class="text-xs text-slate-600 mb-3">Search a person below. Tap <strong class="text-red-700">×</strong> on a unit chip to remove them from that group, or pick a unit and <strong>Remove from unit</strong>, then <strong>Apply</strong>. To add someone, choose <strong>Member</strong> or <strong>Leader</strong> and Apply.</p>' +
       '<input type="search" id="coord-workers-search" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm mb-3" placeholder="Search name, email, or phone…" autocomplete="off" />' +
       '<div id="coordinator-workers-list" class="space-y-2 max-h-[min(420px,55vh)] overflow-y-auto pr-1">' +
       '<p class="text-sm text-slate-500 py-4 text-center"><i class="fas fa-spinner fa-spin mr-2"></i>Loading workers…</p>' +
@@ -3802,10 +3824,18 @@
     var unitBadges = (w.units || [])
       .map(function (u) {
         return (
-          '<span class="inline-flex items-center text-[10px] rounded-md bg-white border border-slate-200 px-2 py-0.5">' +
+          '<span class="coord-unit-chip inline-flex items-center gap-0.5 text-[10px] rounded-md bg-white border border-slate-200 pl-2 pr-0.5 py-0.5 max-w-full">' +
+          '<span class="truncate">' +
           escapeHtml(u.unitLabel) +
           (u.role === 'leader' ? ' <span class="text-amber-700 font-semibold">· Leader</span>' : '') +
-          '</span>'
+          '</span>' +
+          '<button type="button" class="coord-remove-chip shrink-0 w-6 h-6 rounded-md text-red-700 hover:bg-red-50 font-bold text-sm leading-none" title="Remove from this unit" data-unit-id="' +
+          escapeHtml(u.unitId) +
+          '" data-unit-label="' +
+          escapeHtml(u.unitLabel) +
+          '" aria-label="Remove from ' +
+          escapeHtml(u.unitLabel) +
+          '">×</button></span>'
         );
       })
       .join(' ');
@@ -3841,14 +3871,62 @@
       '<select class="coord-pick-unit text-xs rounded-lg border border-slate-200 px-2 py-1 max-w-[min(100%,14rem)]" aria-label="Unit">' +
       unitOpts +
       '</select>' +
-      '<select class="coord-pick-role text-xs rounded-lg border border-slate-200 px-2 py-1" aria-label="Role">' +
+      '<select class="coord-pick-role text-xs rounded-lg border border-slate-200 px-2 py-1" aria-label="Action">' +
       '<option value="member">Member</option>' +
       '<option value="leader">Leader</option>' +
+      '<option value="remove">Remove from unit</option>' +
       '</select>' +
       '<button type="button" class="coord-assign-btn text-xs font-semibold rounded-lg bg-ng-green text-white px-3 py-1 hover:bg-emerald-700">' +
-      'Assign</button>' +
+      'Apply</button>' +
       '</div></div>'
     );
+  }
+
+  function coordinatorMemberRoleUpdate(targetUid, unitId, unitName, who, action, btn) {
+    if (!functions || !targetUid || !unitId) return;
+    var verb =
+      action === 'remove'
+        ? 'remove ' + who + ' from “' + unitName + '”'
+        : action === 'leader'
+          ? 'make ' + who + ' leader of “' + unitName + '”'
+          : 'add ' + who + ' to “' + unitName + '” as a member';
+    if (!window.confirm('Are you sure you want to ' + verb + '?')) return;
+    var original = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+    }
+    return hubCallable('setNigeriaMemberRole', 45000)({
+      unitId: unitId,
+      targetUid: targetUid,
+      role: action,
+    })
+      .then(function () {
+        if (btn) btn.textContent = 'Done';
+        setStatus(action === 'remove' ? 'Removed from unit.' : 'Worker updated.', 'success');
+        coordinatorWorkersCache = null;
+        softReloadDashboard();
+      })
+      .catch(function (err) {
+        window.alert((err && err.message) || 'Could not update worker.');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = original;
+        }
+      });
+  }
+
+  function syncCoordApplyButtonStyle(row) {
+    if (!row) return;
+    var roleSel = row.querySelector('.coord-pick-role');
+    var btn = row.querySelector('.coord-assign-btn');
+    if (!roleSel || !btn) return;
+    var isRemove = roleSel.value === 'remove';
+    btn.textContent = isRemove ? 'Remove' : 'Apply';
+    btn.classList.toggle('bg-ng-green', !isRemove);
+    btn.classList.toggle('hover:bg-emerald-700', !isRemove);
+    btn.classList.toggle('bg-red-600', isRemove);
+    btn.classList.toggle('hover:bg-red-700', isRemove);
   }
 
   function paintCoordinatorWorkersList(data) {
@@ -3902,6 +3980,30 @@
         });
       });
     }
+    wrap.querySelectorAll('.coord-worker-row').forEach(function (row) {
+      syncCoordApplyButtonStyle(row);
+      var roleSel = row.querySelector('.coord-pick-role');
+      if (roleSel && !roleSel._coordStyleBound) {
+        roleSel._coordStyleBound = true;
+        roleSel.addEventListener('change', function () {
+          syncCoordApplyButtonStyle(row);
+        });
+      }
+    });
+    wrap.querySelectorAll('.coord-remove-chip').forEach(function (chipBtn) {
+      if (chipBtn._coordBound) return;
+      chipBtn._coordBound = true;
+      chipBtn.addEventListener('click', function () {
+        var row = chipBtn.closest('.coord-worker-row');
+        if (!row) return;
+        var targetUid = row.getAttribute('data-uid');
+        var unitId = chipBtn.getAttribute('data-unit-id');
+        var unitName = chipBtn.getAttribute('data-unit-label') || unitId;
+        var nameEl = row.querySelector('.font-semibold');
+        var who = nameEl ? nameEl.textContent.trim() : 'this worker';
+        coordinatorMemberRoleUpdate(targetUid, unitId, unitName, who, 'remove', chipBtn);
+      });
+    });
     wrap.querySelectorAll('.coord-assign-btn').forEach(function (btn) {
       if (btn._coordBound) return;
       btn._coordBound = true;
@@ -3913,41 +4015,15 @@
         var unitId = unitSel && unitSel.value;
         var role = roleSel && roleSel.value;
         var nameEl = row.querySelector('.font-semibold');
-        var who = nameEl ? nameEl.textContent : 'this worker';
+        var who = nameEl ? nameEl.textContent.trim() : 'this worker';
         var unitLabel = unitSel && unitSel.options[unitSel.selectedIndex];
         var unitName = unitLabel ? unitLabel.textContent : unitId;
-        var roleLabel = role === 'leader' ? 'leader' : 'member';
-        if (
-          !window.confirm(
-            'Assign ' + who + ' to “' + unitName + '” as ' + roleLabel + '?'
-          )
-        ) {
-          return;
-        }
         var targetUid = row.getAttribute('data-uid');
         if (!unitId || !targetUid || !role) {
-          window.alert('Pick a unit and role.');
+          window.alert('Pick a unit and action.');
           return;
         }
-        btn.disabled = true;
-        var original = btn.textContent;
-        btn.textContent = 'Saving…';
-        hubCallable('setNigeriaMemberRole', 45000)({
-          unitId: unitId,
-          targetUid: targetUid,
-          role: role,
-        })
-          .then(function () {
-            btn.textContent = 'Done';
-            setStatus('Worker assigned.', 'success');
-            coordinatorWorkersCache = null;
-            softReloadDashboard();
-          })
-          .catch(function (err) {
-            window.alert((err && err.message) || 'Could not assign worker.');
-            btn.disabled = false;
-            btn.textContent = original;
-          });
+        coordinatorMemberRoleUpdate(targetUid, unitId, unitName, who, role, btn);
       });
     });
   }
@@ -3963,13 +4039,11 @@
       hideCoordinatorWorkersPanel();
     }
     var leaders = leaderUnitContexts(data);
+    if (!leaders.length && promote) {
+      leaders = coordinatorFallbackUnitContexts(data);
+    }
     if (!leaders.length && !promote) {
       list.innerHTML = '<p class="text-slate-500">No unit leadership yet.</p>';
-      return;
-    }
-    if (!leaders.length && promote) {
-      list.innerHTML =
-        '<p class="text-xs text-slate-500">Unit rosters load below once you expand a team. Use <strong>All workers</strong> above to assign people first.</p>';
       return;
     }
     // Your units first, then Group browse cards; only auto-open the first real unit
