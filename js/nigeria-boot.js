@@ -15,7 +15,7 @@
     '/js/nigeria-dashboard-report.js?v=20261220v5',
     '/js/prayer-city-super-user.js?v=20261103q',
     '/js/prayer-city-routing.js?v=20260915c',
-    '/js/nigeria-dashboard.js?v=20261221h',
+    '/js/nigeria-dashboard.js?v=20261221i',
   ];
 
   var DASH_HASHES = {
@@ -235,10 +235,28 @@
     preloadApp: preloadApp,
   };
 
-  if (needsAppNow()) {
+  function startApp() {
     preloadApp();
     ensureApp().catch(function () {
       showBootFail();
+    });
+  }
+
+  var forcedLanding = /[?&]landing=1(?:&|$)/.test(global.location.search || '');
+  if (needsAppNow() || (!forcedLanding && hasSavedAuth())) {
+    startApp();
+  } else if (global.ngHasSession) {
+    // Firebase keeps most sessions in IndexedDB, not localStorage: check there too,
+    // so a signed-in person coming back to the hub goes straight to their dashboard
+    // (and on the homepage still sees "My dashboard" / "Sign out", never "Sign in").
+    global.ngHasSession(function (yes) {
+      if (!yes) return;
+      global.__ngHasSession = true;
+      try { document.body.classList.add('ng-signed-in'); } catch (e) {}
+      if (!forcedLanding) {
+        try { document.documentElement.classList.add('ddbs-hub-boot-dash'); } catch (e) {}
+      }
+      startApp();
     });
   }
 

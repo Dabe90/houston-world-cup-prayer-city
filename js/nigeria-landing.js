@@ -649,6 +649,16 @@
   }
 
   function scrollToAuth() {
+    // Signed in already? Take them to their dashboard, never to a sign-in form.
+    var signedIn =
+      (window.NigeriaDashboard && NigeriaDashboard.isSignedIn && NigeriaDashboard.isSignedIn()) ||
+      document.body.classList.contains('ng-signed-in');
+    if (signedIn) {
+      try { sessionStorage.removeItem('ngAuthPanelOpen'); } catch (e) {}
+      if (window.NigeriaDashboard && NigeriaDashboard.goToDashboard) NigeriaDashboard.goToDashboard();
+      else window.location.href = '/ng-hub';
+      return;
+    }
     try {
       sessionStorage.setItem('ngAuthPanelOpen', '1');
     } catch (e) {}

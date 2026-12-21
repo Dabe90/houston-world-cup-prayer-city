@@ -170,6 +170,7 @@
   }
 
   function likelyRestoringSession() {
+    if (window.__ngHasSession === true) return true;
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var key = localStorage.key(i);
@@ -240,6 +241,14 @@
   }
 
   function showAuthPanel(scroll) {
+    if (auth && auth.currentUser) {
+      // Already signed in: no sign-in form, go to the dashboard instead.
+      clearAuthPanelOpen();
+      setAuthPanelStatus('', '');
+      hide($('auth-panel'));
+      goToDashboardFromLanding();
+      return;
+    }
     markAuthPanelOpen();
     var panel = $('auth-panel');
     if (panel) {
@@ -5325,6 +5334,13 @@
 
   window.NigeriaDashboard = {
     openAuthPanel: showAuthPanel,
+    goToDashboard: function () {
+      if (auth && auth.currentUser) goToDashboardFromLanding();
+      else window.location.href = '/ng-hub';
+    },
+    isSignedIn: function () {
+      return !!(auth && auth.currentUser);
+    },
   };
 
   var dashboardStarted = false;
