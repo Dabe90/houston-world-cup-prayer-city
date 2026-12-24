@@ -1,0 +1,4 @@
+# Cloudflare Pages — static site at repo root (no build step).
+# Deploy: npx wrangler pages deploy . --project-name=prayer-city-htx
+name = "prayer-city-htx"
+pages_build_output_dir = "."
