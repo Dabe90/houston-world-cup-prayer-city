@@ -82,6 +82,8 @@
     { "source": "/alive-hangout/", "destination": "/alive.html" },
     { "source": "/ng", "destination": "/ng-open.html" },
     { "source": "/ng-hub", "destination": "/ddbs-nig.html" },
+    { "source": "/ng-quality", "destination": "/ng-quality.html" },
+    { "source": "/ng-quality/", "destination": "/ng-quality.html" },
     { "source": "/ng-hub/", "destination": "/ddbs-nig.html" },
     { "source": "/nigeria/leader-conference", "destination": "/ng/leader-conference/index.html" },
     { "source": "/nigeria/leader-conference/", "destination": "/ng/leader-conference/index.html" },

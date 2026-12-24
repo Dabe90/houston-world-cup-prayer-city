@@ -378,5 +378,77 @@ service cloud.firestore {
         && request.resource.data.resp <= 120000;
       allow update, delete: if false;
     }
+
+    // ---- DDBS Nigeria: Quality & Product tracker (/ng-quality) ----
+    // Global Quality Manager signs off program checkpoints; Global Product Manager reviews content.
+    // Both roles and coordinators can read everything; every write carries the writer's uid.
+    // Leaders listed in ng_qp_access (added by a coordinator) can read, never write.
+    function qpQuality() {
+      return request.auth != null && nigeriaCanAccessUnit('global-quality-manager');
+    }
+    function qpProduct() {
+      return request.auth != null && nigeriaCanAccessUnit('quality-product-manager');
+    }
+    function qpLeader() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/ng_qp_access/$(request.auth.token.email.lower()));
+    }
+    function qpEditor() {
+      return request.auth != null && (qpQuality() || qpProduct());
+    }
+    function qpMember() {
+      return qpEditor() || qpLeader();
+    }
+    function qpStamped() {
+      return request.resource.data.updatedByUid == request.auth.uid;
+    }
+
+    match /ng_qp_programs/{programId} {
+      allow read: if qpMember();
+      allow create, update: if qpQuality() && qpStamped();
+      allow delete: if isNigeriaSuperUser();
+    }
+
+    match /ng_qp_reviews/{reviewId} {
+      allow read: if qpMember();
+      allow create, update: if qpProduct() && qpStamped();
+      allow delete: if isNigeriaSuperUser();
+    }
+
+    match /ng_qp_actions/{actionId} {
+      allow read: if qpMember();
+      allow create, update: if qpEditor() && qpStamped();
+      allow delete: if isNigeriaSuperUser();
+    }
+
+    match /ng_qp_lessons/{lessonId} {
+      allow read: if qpMember();
+      allow create, update: if qpEditor() && qpStamped();
+      allow delete: if isNigeriaSuperUser();
+    }
+
+    match /ng_qp_issues/{issueId} {
+      allow read: if qpMember();
+      allow create, update: if qpEditor() && qpStamped();
+      allow delete: if isNigeriaSuperUser();
+    }
+
+    // Activity log: add-only. Nobody can edit or delete an entry.
+    match /ng_qp_audit/{entryId} {
+      allow read: if qpMember();
+      allow create: if qpEditor()
+        && request.resource.data.byUid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
+    // View-only leaders for the tracker. Document id = the leader's sign-in email, lower case.
+    match /ng_qp_access/{email} {
+      allow read: if isNigeriaSuperUser()
+        || (request.auth != null && request.auth.token.email != null && request.auth.token.email.lower() == email);
+      allow create, update: if isNigeriaSuperUser() && qpStamped();
+      allow delete: if isNigeriaSuperUser();
+    }
   }
 }

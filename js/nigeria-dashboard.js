@@ -3003,6 +3003,9 @@
           '<div class="grc-body"><div><h4>What you do</h4><ol class="grc-duties">' + duties + '</ol></div>' +
           (steps ? '<div><h4>' + (c.unitId === 'global-quality-manager' ? 'For every major program' : 'The DDBS standard') + '</h4><ul class="grc-steps">' + steps + '</ul></div>' : '') +
           '</div><div class="grc-links">' +
+          (c.unitId === 'global-quality-manager' || c.unitId === 'quality-product-manager'
+            ? '<a href="/ng-quality"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Open the Quality &amp; Product tracker</a>'
+            : '') +
           (g.docUrl ? '<a href="' + escapeHtml(g.docUrl) + '" target="_blank" rel="noopener"><i class="fas fa-file-pdf" aria-hidden="true"></i> Full role guide (PDF)</a>' : '') +
           (g.cardUrl ? '<a href="' + escapeHtml(g.cardUrl) + '" target="_blank" rel="noopener" download><i class="fas fa-image" aria-hidden="true"></i> Role card</a>' : '') +
           (g.extraCardUrl ? '<a href="' + escapeHtml(g.extraCardUrl) + '" target="_blank" rel="noopener" download><i class="fas fa-image" aria-hidden="true"></i> ' + escapeHtml(g.extraCardLabel || 'Card') + '</a>' : '') +

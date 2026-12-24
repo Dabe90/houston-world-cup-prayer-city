@@ -28,6 +28,7 @@ const {
   createSyncMeetingActionsCallable,
   backfillAllMeetingActions,
 } = require('./nigeriaActionReminders');
+const { runNigeriaQualityRemindersJob } = require('./nigeriaQualityReminders');
 
 const inviteSecret = defineSecret('INVITE_SECRET');
 const selfServeMailSecret = defineSecret('SELF_SERVE_MAIL_SECRET');
@@ -1865,6 +1866,28 @@ exports.scheduledNigeriaWeeklyLeaderAttendance = onSchedule(
       scriptUrl: appsScriptSelfServeMailUrl.value(),
       secret: selfServeMailSecret.value(),
     });
+  }
+);
+
+/**
+ * 08:00 Africa/Lagos daily — Quality & Product tracker reminders (/ng-quality).
+ * One email per role holder per day, only when something is due or just went late.
+ * Mondays: weekly summary instead. Off switch: settings/nigeria_meeting_reminders.qualityRemindersEnabled = false
+ */
+exports.scheduledNigeriaQualityReminders = onSchedule(
+  {
+    schedule: '0 8 * * *',
+    timeZone: 'Africa/Lagos',
+    timeoutSeconds: 300,
+    memory: '512MiB',
+    secrets: [selfServeMailSecret, appsScriptSelfServeMailUrl],
+  },
+  async () => {
+    const stats = await runNigeriaQualityRemindersJob(admin, {
+      scriptUrl: appsScriptSelfServeMailUrl.value(),
+      secret: selfServeMailSecret.value(),
+    });
+    console.log('scheduledNigeriaQualityReminders', JSON.stringify(stats));
   }
 );
 
