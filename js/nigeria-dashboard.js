@@ -3026,6 +3026,7 @@
       var out = id === 'home-global-roles' ? famHtml + html : html;
       el.innerHTML = out;
       el.classList.toggle('hidden', !out);
+      if (out) bindUnitVideos(el);
     });
   }
 
@@ -3365,6 +3366,12 @@
       '<li class="flex gap-2"><span class="shrink-0 w-6 h-6 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center text-[10px] font-bold">7</span>' +
       '<span><strong class="text-slate-900">Mobilize for the main activities.</strong> Rally your family for Bible study, programs, fasts, outreaches, and hub activities.</span></li>' +
       '</ol>' +
+      '<div class="family-video mt-4"><p class="text-xs font-bold text-slate-900 mb-2"><i class="fas fa-circle-play text-teal-700 mr-1" aria-hidden="true"></i>Watch: family leader onboarding (about 4½ minutes)</p>' +
+      '<div class="unit-video" data-video="/videos/units/family-leaders-onboarding">' +
+      '<video controls playsinline preload="none" poster="/videos/units/family-leaders-onboarding.jpg">' +
+      '<source src="/videos/units/family-leaders-onboarding.mp4" type="video/mp4"></video>' +
+      '<div class="unit-video-soon" hidden><span>This video is being added. Check back soon.</span></div>' +
+      '</div></div>' +
       '<p class="mt-3 flex flex-wrap gap-2"><a href="/docs/ddbs-families-guide.pdf" target="_blank" rel="noopener" class="family-guide-link"><i class="fas fa-file-pdf" aria-hidden="true"></i> Read the full families guide (PDF)</a><a href="/images/ddbs-nigeria/roles/ddbs-families.png" target="_blank" rel="noopener" download class="family-guide-link family-guide-link-quiet"><i class="fas fa-image" aria-hidden="true"></i> Families card</a></p>' +
       '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> under My members to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
       '</aside>'
@@ -3395,6 +3402,7 @@
       if (html) {
         desktop.innerHTML = html;
         desktop.classList.remove('hidden');
+        bindUnitVideos(desktop);
       } else {
         desktop.innerHTML = '';
         desktop.classList.add('hidden');
@@ -3404,6 +3412,7 @@
       if (html) {
         mobile.innerHTML = html;
         mobile.classList.remove('hidden');
+        bindUnitVideos(mobile);
       } else {
         mobile.innerHTML = '';
         mobile.classList.add('hidden');
@@ -4185,6 +4194,75 @@
     });
   }
 
+  // New member onboarding videos, one per unit (files in /videos/units/).
+  var UNIT_VIDEOS = {
+    'moderators-presenters': 'moderators-presenters',
+    'bible-study': 'bible-study',
+    'prayer': 'prayer',
+    'welcome-hospitality': 'welcome-hospitality',
+    'creative': 'creative',
+    'choir': 'choir',
+    'growth-retention': 'growth-retention',
+    'communications-social': 'communications-social',
+    'media': 'media',
+    'group1': 'small-groups',
+    'group2': 'small-groups',
+    'group3': 'small-groups',
+    'group4': 'small-groups',
+    'group5': 'small-groups',
+    'group6': 'small-groups',
+    'workers-coordinator': 'workers-coordinator',
+    'internal-leaders': 'internal-leaders'
+  };
+  var UNIT_VIDEO_CHECKED = {};
+
+  function unitVideoHtml(c) {
+    var file = UNIT_VIDEOS[c.unitId];
+    if (!file) return '';
+    var base = '/videos/units/' + file + '-onboarding';
+    return (
+      '<p class="unit-video-lead">Everything a new member of ' + escapeHtml(c.unitLabel) +
+      ' needs: what we do, when we meet, and how to use the hub. About 4 minutes.</p>' +
+      '<div class="unit-video" data-video="' + base + '">' +
+      '<video controls playsinline preload="none" poster="' + base + '.jpg">' +
+      '<source src="' + base + '.mp4" type="video/mp4"></video>' +
+      '<div class="unit-video-soon" hidden><span>This video is being added. Check back soon.</span></div>' +
+      '</div>'
+    );
+  }
+
+  function bindUnitVideos(root) {
+    root.querySelectorAll('.unit-video').forEach(function (box) {
+      var base = box.getAttribute('data-video');
+      var video = box.querySelector('video');
+      var soon = box.querySelector('.unit-video-soon');
+      function missing() {
+        video.hidden = true;
+        soon.hidden = false;
+        box.classList.add('is-soon');
+        box.style.backgroundImage = 'url("' + base + '.jpg")';
+      }
+      video.addEventListener('play', function () {
+        document.querySelectorAll('.unit-video video').forEach(function (v) {
+          if (v !== video && !v.paused) v.pause();
+        });
+      });
+      if (!(base in UNIT_VIDEO_CHECKED)) {
+        UNIT_VIDEO_CHECKED[base] = fetch(base + '.mp4', { method: 'HEAD' })
+          .then(function (r) {
+            var t = (r.headers.get('content-type') || '').toLowerCase();
+            return r.ok && t.indexOf('text/html') === -1;
+          })
+          .catch(function () {
+            return false;
+          });
+      }
+      UNIT_VIDEO_CHECKED[base].then(function (ok) {
+        if (!ok) missing();
+      });
+    });
+  }
+
   function unitSubSection(title, icon, inner) {
     if (!inner) return '';
     return (
@@ -4257,6 +4335,7 @@
           absencePanelHtml(c) +
           lastMeetingDigestHtml(c, uid) +
           leaderHint +
+          unitSubSection('New member video', 'fa-circle-play', unitVideoHtml(c)) +
           unitSubSection('Vision board', 'fa-bullseye', visionPanelHtml(c)) +
           teamActionsPanelHtml(c.teamOpenActions) +
           unitSubSection('Meeting notes', 'fa-pen-to-square', notesHtml(unitMeetings, defaultKey));
@@ -4319,6 +4398,7 @@
     });
 
     bindVisionPanels(wrap);
+    bindUnitVideos(wrap);
     bindAbsencePanels(wrap);
     bindOpenActionLinks(wrap);
 
