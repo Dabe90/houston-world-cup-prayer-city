@@ -1,6 +1,6 @@
 /**
  * Upcoming programs tiles.
- * Public page: next gatherings (Jesus March Houston first). Dashboard: a volunteer's
+ * Public page: next gatherings (Thursday prayer first). Dashboard: a volunteer's
  * saved World Cup shift dates (history) plus ministry tiles.
  */
 (function (global) {
@@ -66,18 +66,9 @@
 
   var MINISTRY_TILES = [
     {
-      dateBadge: 'November 21, 2026',
-      title: 'Jesus March Houston',
-      body: 'Saturday · 1:00 PM CST · Parking Lot C, Hermann Park · 1500 Hermann Drive, Houston, TX 77004. Families welcome.',
-      href: 'https://www.jesusmarchhtx.com/houston',
-      img: 'https://www.jesusmarchhtx.com/images/flyer-houston.jpg',
-      imgAlt: 'Jesus March Houston flyer',
-      accent: 'from-orange-700/95 via-slate-900/70',
-    },
-    {
       dateBadge: 'Every Thursday',
       title: 'Thursday prayer · 5:00 PM CST',
-      body: 'Zoom prayer over Houston and Jesus March. You do not need to live in Houston to join.',
+      body: 'Zoom prayer over Houston. You do not need to live in Houston to join.',
       href: 'https://us06web.zoom.us/j/82248986793?pwd=8d5i9hrb0TzgpGpKabYefFzugtpW5P.1',
       img: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?w=800&q=80&auto=format&fit=crop',
       imgAlt: 'People in prayer',
