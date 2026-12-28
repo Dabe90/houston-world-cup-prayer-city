@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
+Disallow: /cod/admin
+Disallow: /cod/coordinator
+Disallow: /cod/president-login
+Disallow: /cod/student
+Disallow: /cod1024/coordinator
+Disallow: /cod1024/student
+Disallow: /ng-quality
+Disallow: /visit-stats.html
+Disallow: /monthly-report.html
+Disallow: /digest-intelligence
+Disallow: /volunteer-digest-email-preview.html
+Disallow: /nigeria-family-leader-ui-preview.html
+Disallow: /cod/academy-preview.html
 
 Sitemap: https://prayercityhtx.com/sitemap.xml

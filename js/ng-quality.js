@@ -266,7 +266,7 @@
       '<header class="qp-top"><div class="qp-top-in">' +
       '<a class="qp-brand" href="/ng-hub" aria-label="Back to the DDBS Nigeria hub"><img src="/images/dear-daughter-logo.png" alt="" width="36" height="36" /></a>' +
       '<div class="qp-title"><h1>Quality &amp; Product</h1><p>' + esc(S.name) + (roleLabel() ? ' \u00b7 ' + esc(roleLabel()) : '') + '</p></div>' +
-      '<a class="qp-back" href="/ng-hub">Hub</a></div>' +
+      '<a class="qp-back" href="/ng-hub" aria-label="Back to the DDBS Nigeria hub"><span aria-hidden="true">\u2190</span> <span class="qp-back-long">Back to </span>hub</a></div>' +
       '<nav class="qp-nav" aria-label="Sections">' + nav + '</nav></header>' +
       '<main class="qp-main" id="qp-main">' + body + '</main>';
     wireVideos();

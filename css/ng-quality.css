@@ -36,7 +36,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .qp-title { flex: 1; min-width: 0; }
 .qp-title h1 { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
 .qp-title p { margin: 0; font-size: .82rem; color: #e9d9c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.qp-back { color: #fff; text-decoration: none; font-weight: 700; font-size: .9rem; padding: 8px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; }
+.qp-back { flex: none; display: inline-flex; align-items: center; gap: 4px; color: #fff; text-decoration: none; font-weight: 700; font-size: .9rem; padding: 8px 14px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; white-space: nowrap; }
+.qp-back:hover { background: rgba(255,255,255,.12); }
+.qp-back:focus-visible { outline: 3px solid #e2a63b; outline-offset: 2px; }
 .qp-nav { display: flex; max-width: 1080px; margin: 0 auto; padding: 0 8px; gap: 2px; }
 .qp-nav-btn {
   position: relative; flex: 1; min-height: 46px; background: none; border: 0; color: #e9d9c6;
@@ -228,7 +230,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .qp-toast { bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); }
   .qp-form-foot.is-three { flex-wrap: wrap; }
   .qp-form-foot.is-three .qp-btn[data-intent="approve"] { order: -1; flex-basis: 100%; }
-  .qp-back { display: none; }
+  .qp-back { padding: 6px 12px; font-size: .82rem; }
+  .qp-back-long { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .qp-add { margin-top: 8px; }
