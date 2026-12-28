@@ -1069,3 +1069,28 @@ body { background: #fbf6ee !important; }
 .train-chip.is-done { background: #dcefe2; color: #2f7d4f; }
 .train-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; background: #f3e9dc; color: #8a6a52; }
 .train-badge.is-done { background: #dcefe2; color: #2f7d4f; }
+
+/* Admin shortcuts on Home (coordinators only) */
+.admin-links { padding: 0; overflow: hidden; }
+.admin-links > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px; font-weight: 800; color: var(--plum, #7a4a32); }
+.admin-links > summary::-webkit-details-marker { display: none; }
+.admin-links > summary span { flex: 1; }
+.admin-links-chev { color: #b9a58f; font-size: .8rem; transition: transform .15s; }
+.admin-links[open] .admin-links-chev { transform: rotate(180deg); }
+.admin-links-body { padding: 0 20px 18px; display: grid; gap: 16px; }
+.admin-links-title { margin: 0 0 8px; font-size: .78rem; font-weight: 800; color: #8a6a52; }
+.admin-links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.admin-link { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line, #eadfce); background: #fff; color: #3a2419; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.admin-link i { width: 18px; text-align: center; color: var(--rose-deep, #b5541f); }
+.admin-link:hover { background: #fbf6ef; border-color: #dcc8ae; }
+.admin-link:focus-visible { outline: 3px solid #e2a63b; outline-offset: 2px; }
+.admin-links-note { margin: 0; font-size: .75rem; color: #8a7666; }
+
+/* Your shortcuts on Home (everyone but coordinators) */
+.my-shortcuts.hidden { display: none; }
+.my-shortcuts-title { margin: 0 0 8px; font-size: .78rem; font-weight: 800; color: #8a6a52; }
+.my-shortcuts-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.my-shortcut { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line, #eadfce); background: #fff; color: #3a2419; font-weight: 700; font-size: .9rem; text-decoration: none; cursor: pointer; }
+.my-shortcut i { color: var(--rose-deep, #b5541f); }
+.my-shortcut:hover { background: #fbf6ef; border-color: #dcc8ae; }
+.my-shortcut:focus-visible { outline: 3px solid #e2a63b; outline-offset: 2px; }

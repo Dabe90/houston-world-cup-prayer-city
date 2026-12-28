@@ -4454,6 +4454,117 @@
     return list;
   }
 
+  // Coordinator shortcuts on Home: every hub, tracker and Class of David page in one place.
+  var ADMIN_LINKS = [
+    { group: 'DDBS Nigeria', links: [
+      ['Member hub', '/ng-hub', 'fa-house'], ['Quality & Product tracker', '/ng-quality', 'fa-clipboard-check'],
+      ['Public page', '/ng', 'fa-globe'], ['Monthly unit report', '/monthly-report.html', 'fa-file-lines'],
+      ['Alive Hangout', '/alive', 'fa-champagne-glasses'], ['Leader Conference', '/ng/leader-conference', 'fa-people-group'] ] },
+    { group: 'Class of David 2026/2027', links: [
+      ["President's office", '/cod/admin', 'fa-user-tie'], ['Coordinator dashboards', '/cod/admin-coordinator-views.html', 'fa-table-columns'],
+      ['Students', '/cod/admin-students', 'fa-user-graduate'], ['Faculty', '/cod/admin-faculty', 'fa-chalkboard-user'],
+      ['Calendar', '/cod/admin-calendar', 'fa-calendar-days'], ['Curriculum', '/cod/admin-curriculum', 'fa-book-open'],
+      ['Attendance', '/cod/admin-attendance', 'fa-user-check'], ['Messages', '/cod/admin-messages', 'fa-envelope'],
+      ['Operations', '/cod/admin-operations', 'fa-gears'], ['Coordinator portal', '/cod/coordinator', 'fa-id-badge'],
+      ['Course outline', '/cod/course-outline', 'fa-list-ol'], ['Registration page', '/cod', 'fa-pen-to-square'] ] },
+    { group: 'Class of David 1024', links: [
+      ['Programme page', '/cod1024', 'fa-globe'], ['Coordinator portal', '/cod1024/coordinator', 'fa-id-badge'],
+      ['Student sign-in', '/cod1024/students', 'fa-right-to-bracket'] ] },
+    { group: 'Prayer City Houston', links: [
+      ['Home page', '/', 'fa-house'], ['Volunteer hub', '/volunteer-hub.html', 'fa-hands-helping'],
+      ['Volunteer training', '/training', 'fa-graduation-cap'], ['Gallery', '/gallery.html', 'fa-images'],
+      ['Visitor counts', '/visit-stats.html', 'fa-chart-line'] ] }
+  ];
+
+  function renderAdminShortcuts(data) {
+    var home = $('tab-home');
+    if (!home) return;
+    var el = $('home-admin-links');
+    if (data.isSuperUser !== true) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('details');
+      el.id = 'home-admin-links';
+      el.className = 'ng-surface admin-links';
+      el.open = true;
+      var after = $('home-live');
+      if (after && after.parentNode === home) home.insertBefore(el, after.nextSibling);
+      else home.insertBefore(el, home.firstChild);
+    }
+    el.innerHTML =
+      '<summary><i class="fas fa-compass text-brand" aria-hidden="true"></i><span>Admin shortcuts</span>' +
+      '<i class="fas fa-chevron-down admin-links-chev" aria-hidden="true"></i></summary>' +
+      '<div class="admin-links-body">' +
+      ADMIN_LINKS.map(function (g) {
+        return '<div class="admin-links-group"><p class="admin-links-title">' + escapeHtml(g.group) + '</p><div class="admin-links-grid">' +
+          g.links.map(function (l) {
+            return '<a class="admin-link" href="' + l[1] + '" target="_blank" rel="noopener"><i class="fas ' + l[2] + '" aria-hidden="true"></i><span>' + escapeHtml(l[0]) + '</span></a>';
+          }).join('') + '</div></div>';
+      }).join('') +
+      '<p class="admin-links-note">Shown only to coordinators. Pages open in a new tab and still ask for their own sign-in where they need one.</p></div>';
+  }
+
+  // Everyone's own shortcuts on Home: only the buttons that apply to this person.
+  function tabShown(k) {
+    var b = document.querySelector('#dash-tabs .tab-btn[data-tab="' + k + '"]');
+    return !!b && !b.classList.contains('hidden');
+  }
+
+  function renderMyShortcuts(data) {
+    var home = $('tab-home');
+    if (!home) return;
+    var el = $('home-shortcuts');
+    if (data.isSuperUser === true) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'home-shortcuts';
+      el.className = 'my-shortcuts';
+      var after = $('home-live');
+      if (after && after.parentNode === home) home.insertBefore(el, after.nextSibling);
+      else home.insertBefore(el, home.firstChild);
+    }
+    var ctx = data.unitContexts || [];
+    var meets = ctx.some(function (c) { return !c.browseOnly && unitContextShowsMeetings(c); });
+    var leads = ctx.some(function (c) { return !c.browseOnly && (c.role === 'leader' || c.isLeaderView); });
+    var qpRole = ctx.some(function (c) { return c.unitId === 'global-quality-manager' || c.unitId === 'quality-product-manager'; });
+    var training = $('home-training') && !$('home-training').classList.contains('hidden');
+    var items = [];
+    if (meets && tabShown('units')) items.push(['tab', 'units', 'fa-calendar-check', 'Check in & my units']);
+    if (training) items.push(['scroll', 'home-training', 'fa-circle-play', 'My training videos']);
+    if (tabShown('my-members')) items.push(['tab', 'my-members', 'fa-users', 'My members']);
+    if (leads && tabShown('reports')) items.push(['tab', 'reports', 'fa-file-lines', 'Monthly report']);
+    if (tabShown('new-members')) items.push(['tab', 'new-members', 'fa-user-clock', 'New members']);
+    if (tabShown('kingdom-workforce')) items.push(['tab', 'kingdom-workforce', 'fa-shield-halved', 'Workforce']);
+    if (qpRole) items.push(['link', '/ng-quality', 'fa-clipboard-check', 'Quality & Product tracker']);
+    function paint() {
+      if (!items.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.innerHTML = '<p class="my-shortcuts-title">Your shortcuts</p><div class="my-shortcuts-row">' +
+        items.map(function (it) {
+          var inner = '<i class="fas ' + it[2] + '" aria-hidden="true"></i><span>' + escapeHtml(it[3]) + '</span>';
+          return it[0] === 'link'
+            ? '<a class="my-shortcut" href="' + it[1] + '">' + inner + '</a>'
+            : '<button type="button" class="my-shortcut" data-sc="' + it[0] + '" data-target="' + it[1] + '">' + inner + '</button>';
+        }).join('') + '</div>';
+      el.querySelectorAll('button.my-shortcut').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-target');
+          if (b.getAttribute('data-sc') === 'tab') { switchTab(t); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          else { var x = $(t); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        });
+      });
+    }
+    paint();
+    // View-only tracker leaders are listed by email in ng_qp_access.
+    var email = auth.currentUser && auth.currentUser.email;
+    if (!qpRole && email && db) {
+      db.collection('ng_qp_access').doc(String(email).toLowerCase()).get()
+        .then(function (d) {
+          if (d.exists) { items.push(['link', '/ng-quality', 'fa-clipboard-check', 'Quality & Product tracker']); paint(); }
+        })
+        .catch(function () {});
+    }
+  }
+
   function renderTrainingHome(data) {
     var home = $('tab-home');
     if (!home) return;
@@ -5093,6 +5204,7 @@
     renderSidebar(data);
     renderHomeTab(data);
     try { renderTrainingHome(data); } catch (e) {}
+    try { renderAdminShortcuts(data); } catch (e) {}
     renderUnitsTab(data);
     try { renderGlobalRoles(data); } catch (e) {}
     renderReportsTab(data);
@@ -5105,6 +5217,7 @@
     } else {
       hideCoordinatorWorkersPanel();
     }
+    try { renderMyShortcuts(data); } catch (e) {}
     switchTab(activeTab);
   }
 
