@@ -1039,3 +1039,33 @@ body { background: #fbf6ee !important; }
 .unit-video [hidden] { display: none !important; }
 .unit-video-soon { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 14px; background: linear-gradient(to top, rgba(43,23,32,.78), rgba(43,23,32,0) 60%); }
 .unit-video-soon span { color: #fff; font-weight: 700; font-size: .95rem; }
+
+/* Training videos: progress, Mark complete, Home list, roster badges */
+.train-wrap { display: grid; gap: 10px; }
+.train-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.train-bar[hidden], .train-note[hidden] { display: none !important; }
+.train-progress { flex: 1 1 160px; height: 8px; border-radius: 999px; background: #eadfce; overflow: hidden; }
+.train-progress i { display: block; height: 100%; width: 0; background: var(--plum, #7a4a32); border-radius: 999px; }
+.train-bar.is-done .train-progress i { background: #2f7d4f; }
+.train-status { font-size: .85rem; font-weight: 700; color: #6b4f3e; min-width: 7.5em; }
+.train-bar.is-done .train-status { color: #2f7d4f; }
+.train-done { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--plum, #7a4a32); color: #fff; font-weight: 800; font-size: .9rem; cursor: pointer; }
+.train-done:disabled { background: #d9cdbd; color: #8a7666; cursor: not-allowed; }
+.train-done[hidden] { display: none; }
+.train-done:focus-visible { outline: 3px solid #e2a63b; outline-offset: 2px; }
+.train-note { margin: 0; font-size: .78rem; color: #7a6656; }
+.home-training-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.train-count { flex: none; font-size: .78rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: #f3e9dc; color: #6b4f3e; }
+.train-count.is-done { background: #dcefe2; color: #2f7d4f; }
+.train-item { border: 1.5px solid var(--line, #eadfce); border-radius: 16px; background: #fff; margin-top: 10px; overflow: hidden; }
+.train-item > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; font-weight: 800; color: var(--plum, #7a4a32); }
+.train-item > summary::-webkit-details-marker { display: none; }
+.train-item-title { flex: 1; min-width: 0; }
+.train-item-chev { color: #b9a58f; font-size: .8rem; transition: transform .15s; }
+.train-item[open] .train-item-chev { transform: rotate(180deg); }
+.train-item-body { padding: 0 14px 14px; }
+.train-chip { flex: none; font-size: .72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #f3e9dc; color: #7a6656; }
+.train-chip.is-part { background: #fbefd6; color: #9a6512; }
+.train-chip.is-done { background: #dcefe2; color: #2f7d4f; }
+.train-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; border-radius: 999px; padding: 2px 8px; background: #f3e9dc; color: #8a6a52; }
+.train-badge.is-done { background: #dcefe2; color: #2f7d4f; }

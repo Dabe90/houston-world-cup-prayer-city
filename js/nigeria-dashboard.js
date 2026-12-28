@@ -3367,11 +3367,8 @@
       '<span><strong class="text-slate-900">Mobilize for the main activities.</strong> Rally your family for Bible study, programs, fasts, outreaches, and hub activities.</span></li>' +
       '</ol>' +
       '<div class="family-video mt-4"><p class="text-xs font-bold text-slate-900 mb-2"><i class="fas fa-circle-play text-teal-700 mr-1" aria-hidden="true"></i>Watch: family leader onboarding (about 4½ minutes)</p>' +
-      '<div class="unit-video" data-video="/videos/units/family-leaders-onboarding">' +
-      '<video controls playsinline preload="none" poster="/videos/units/family-leaders-onboarding.jpg">' +
-      '<source src="/videos/units/family-leaders-onboarding.mp4" type="video/mp4"></video>' +
-      '<div class="unit-video-soon" hidden><span>This video is being added. Check back soon.</span></div>' +
-      '</div></div>' +
+      trainingPlayerHtml('family-leaders', c.unitId, '') +
+      '</div>' +
       '<p class="mt-3 flex flex-wrap gap-2"><a href="/docs/ddbs-families-guide.pdf" target="_blank" rel="noopener" class="family-guide-link"><i class="fas fa-file-pdf" aria-hidden="true"></i> Read the full families guide (PDF)</a><a href="/images/ddbs-nigeria/roles/ddbs-families.png" target="_blank" rel="noopener" download class="family-guide-link family-guide-link-quiet"><i class="fas fa-image" aria-hidden="true"></i> Families card</a></p>' +
       '<p class="text-[10px] text-slate-500 mt-3 pt-3 border-t border-teal-100">Use <strong>Search</strong>, <strong>All members</strong>, and <strong>New sign-ups</strong> under My members to build your roster, then file your monthly family report under <strong>Reports</strong>.</p>' +
       '</aside>'
@@ -3718,7 +3715,9 @@
         return (
           '<div class="rounded-xl border ' +
           rowTone +
-          ' p-2.5 flex items-start gap-2">' +
+          ' p-2.5 flex items-start gap-2" data-roster-uid="' +
+          escapeHtml(m.uid || '') +
+          '">' +
           '<div class="min-w-0 flex-1">' +
           '<div class="flex items-center gap-2 flex-wrap">' +
           '<span class="text-sm font-semibold text-slate-900 truncate">' +
@@ -4085,7 +4084,9 @@
           var hasPeople = people.length;
           var openAttr = !c.browseOnly && i === 0 ? ' open' : hasPeople && c.browseOnly ? ' open' : '';
           return (
-            '<details class="my-members-unit rounded-2xl border border-slate-200 bg-white overflow-hidden"' +
+            '<details class="my-members-unit rounded-2xl border border-slate-200 bg-white overflow-hidden" data-unit-id="' +
+            escapeHtml(c.unitId) +
+            '"' +
             openAttr +
             '>' +
             '<summary class="cursor-pointer list-none px-4 py-3 bg-slate-50/80 hover:bg-slate-50">' +
@@ -4106,6 +4107,7 @@
       list.innerHTML = rosterHtml;
       bindRosterManage(list);
       bindFamilyAddPanels(list);
+      trainFillRosters(list, leaders);
     }
 
     if (needsRoster) {
@@ -4216,37 +4218,209 @@
   };
   var UNIT_VIDEO_CHECKED = {};
 
-  function unitVideoHtml(c) {
-    var file = UNIT_VIDEOS[c.unitId];
-    if (!file) return '';
-    var base = '/videos/units/' + file + '-onboarding';
+  // Training progress per video key, shared by every player of that video on the page.
+  var TRAIN = {};
+
+  function trainDocId(key) {
+    return auth.currentUser.uid + '__' + key;
+  }
+
+  function trainState(key, unitId) {
+    var s = TRAIN[key] || (TRAIN[key] = { max: 0, dur: 0, done: false, doneAt: null, unitId: '' });
+    if (unitId && !s.unitId) s.unitId = unitId;
+    return s;
+  }
+
+  function trainLocalKey(key) {
+    return 'ngTrain:' + (auth.currentUser ? auth.currentUser.uid : '') + ':' + key;
+  }
+
+  function trainLoad(key) {
+    var s = trainState(key);
+    if (s.loading) return s.loading;
+    try {
+      var ls = JSON.parse(localStorage.getItem(trainLocalKey(key)) || 'null');
+      if (ls) { s.max = Math.max(s.max, ls.max || 0); s.dur = s.dur || ls.dur || 0; }
+    } catch (e) {}
+    if (!auth.currentUser || !db) return (s.loading = Promise.resolve(s));
+    s.loading = db.collection('nigeria_training_progress').doc(trainDocId(key)).get()
+      .then(function (d) {
+        if (d.exists) {
+          var x = d.data();
+          s.max = Math.max(s.max, x.maxWatched || 0);
+          s.dur = s.dur || x.duration || 0;
+          s.done = x.completed === true;
+          s.doneAt = x.completedAt && x.completedAt.toDate ? x.completedAt.toDate() : s.doneAt;
+          if (!s.unitId && x.unitId) s.unitId = x.unitId;
+        }
+        return s;
+      })
+      .catch(function () { return s; });
+    return s.loading;
+  }
+
+  function trainCanComplete(s) {
+    return s.dur > 0 && s.max >= s.dur - 1.5;
+  }
+
+  function trainSave(key, markDone) {
+    var s = TRAIN[key];
+    if (!s || !auth.currentUser || !db) return Promise.resolve();
+    try { localStorage.setItem(trainLocalKey(key), JSON.stringify({ max: s.max, dur: s.dur })); } catch (e) {}
+    var dur = Math.round(s.dur * 10) / 10;
+    var doc = {
+      uid: auth.currentUser.uid,
+      key: key,
+      unitId: s.unitId || '',
+      maxWatched: Math.min(dur, Math.round(s.max * 10) / 10),
+      duration: dur,
+      completed: s.done === true,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+    if (markDone) doc.completedAt = firebase.firestore.FieldValue.serverTimestamp();
+    return db.collection('nigeria_training_progress').doc(trainDocId(key)).set(doc, { merge: true });
+  }
+
+  function trainDateLabel(d) {
+    try { return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
+  }
+
+  function trainPaint(key) {
+    var s = TRAIN[key];
+    if (!s) return;
+    var pct = s.done ? 100 : s.dur > 0 ? Math.min(100, Math.round((s.max / s.dur) * 100)) : 0;
+    var label = s.done
+      ? 'Completed' + (s.doneAt ? ' on ' + trainDateLabel(s.doneAt) : '')
+      : pct > 0 ? pct + '% watched' : 'Not started';
+    document.querySelectorAll('[data-train="' + key + '"]').forEach(function (bar) {
+      var fill = bar.querySelector('.train-progress i');
+      if (fill) fill.style.width = pct + '%';
+      var st = bar.querySelector('.train-status');
+      if (st) st.textContent = label;
+      var btn = bar.querySelector('.train-done');
+      if (btn) {
+        btn.hidden = s.done;
+        btn.disabled = !trainCanComplete(s);
+        btn.title = btn.disabled ? 'Watch the whole video to mark it complete' : '';
+      }
+      bar.classList.toggle('is-done', s.done);
+      var note = bar.parentNode && bar.parentNode.querySelector('.train-note');
+      if (note) note.hidden = s.done;
+    });
+    document.querySelectorAll('[data-train-chip="' + key + '"]').forEach(function (chip) {
+      chip.textContent = s.done ? 'Completed' : pct > 0 ? pct + '%' : 'Not started';
+      chip.className = 'train-chip' + (s.done ? ' is-done' : pct > 0 ? ' is-part' : '');
+    });
+    trainPaintCount();
+  }
+
+  function trainPaintCount() {
+    var el = document.getElementById('home-training-count');
+    if (!el) return;
+    var keys = (el.getAttribute('data-keys') || '').split(',').filter(Boolean);
+    var done = keys.filter(function (k) { return TRAIN[k] && TRAIN[k].done; }).length;
+    el.textContent = done + ' of ' + keys.length + ' complete';
+    el.classList.toggle('is-done', keys.length > 0 && done === keys.length);
+  }
+
+  function trainingPlayerHtml(key, unitId, lead) {
+    var base = '/videos/units/' + key + '-onboarding';
     return (
-      '<p class="unit-video-lead">Everything a new member of ' + escapeHtml(c.unitLabel) +
-      ' needs: what we do, when we meet, and how to use the hub. About 4 minutes.</p>' +
-      '<div class="unit-video" data-video="' + base + '">' +
-      '<video controls playsinline preload="none" poster="' + base + '.jpg">' +
+      '<div class="train-wrap">' +
+      (lead ? '<p class="unit-video-lead">' + lead + '</p>' : '') +
+      '<div class="unit-video" data-video="' + base + '" data-key="' + key + '" data-unit="' + escapeHtml(unitId || '') + '">' +
+      '<video controls playsinline preload="none" controlsList="nodownload noplaybackrate" disablePictureInPicture poster="' + base + '.jpg">' +
       '<source src="' + base + '.mp4" type="video/mp4"></video>' +
       '<div class="unit-video-soon" hidden><span>This video is being added. Check back soon.</span></div>' +
+      '</div>' +
+      '<div class="train-bar" data-train="' + key + '">' +
+      '<div class="train-progress"><i></i></div>' +
+      '<span class="train-status">Not started</span>' +
+      '<button type="button" class="train-done" disabled>Mark complete</button>' +
+      '</div>' +
+      '<p class="train-note">Watch to the end to mark it complete. Skipping ahead and speeding up are turned off.</p>' +
       '</div>'
     );
   }
 
+  function unitVideoHtml(c) {
+    var file = UNIT_VIDEOS[c.unitId];
+    if (!file) return '';
+    return trainingPlayerHtml(file, c.unitId,
+      'Everything a new member of ' + escapeHtml(c.unitLabel) + ' needs: what we do, when we meet, and how to use the hub. About 4 minutes.');
+  }
+
   function bindUnitVideos(root) {
     root.querySelectorAll('.unit-video').forEach(function (box) {
+      if (box.dataset.bound) return;
+      box.dataset.bound = '1';
       var base = box.getAttribute('data-video');
+      var key = box.getAttribute('data-key');
       var video = box.querySelector('video');
       var soon = box.querySelector('.unit-video-soon');
+      var wrap = box.parentNode;
+      var bar = wrap && wrap.querySelector('.train-bar');
+      var s = key ? trainState(key, box.getAttribute('data-unit')) : null;
+      var lastSave = 0;
       function missing() {
         video.hidden = true;
         soon.hidden = false;
         box.classList.add('is-soon');
         box.style.backgroundImage = 'url("' + base + '.jpg")';
+        if (bar) bar.hidden = true;
+        var note = wrap && wrap.querySelector('.train-note');
+        if (note) note.hidden = true;
       }
       video.addEventListener('play', function () {
         document.querySelectorAll('.unit-video video').forEach(function (v) {
           if (v !== video && !v.paused) v.pause();
         });
       });
+      if (s) {
+        trainLoad(key).then(function () { trainPaint(key); });
+        video.addEventListener('loadedmetadata', function () {
+          if (isFinite(video.duration) && video.duration > 0) s.dur = video.duration;
+          if (!s.done && s.max > 2 && s.max < s.dur - 2) video.currentTime = s.max;
+          trainPaint(key);
+        });
+        video.addEventListener('timeupdate', function () {
+          if (video.seeking) return;
+          var ct = video.currentTime;
+          if (ct <= s.max + 1.5 && ct > s.max) s.max = ct;
+          var now = Date.now();
+          if (!s.done && now - lastSave > 15000) { lastSave = now; trainSave(key).catch(function () {}); }
+          trainPaint(key);
+        });
+        // No skipping ahead until it has been watched; going back is fine.
+        video.addEventListener('seeking', function () {
+          if (!s.done && video.currentTime > s.max + 1) video.currentTime = s.max;
+        });
+        video.addEventListener('ratechange', function () {
+          if (!s.done && video.playbackRate !== 1) video.playbackRate = 1;
+        });
+        video.addEventListener('pause', function () {
+          if (!s.done) trainSave(key).catch(function () {});
+        });
+        video.addEventListener('ended', function () {
+          if (isFinite(video.duration) && video.duration > 0) { s.dur = video.duration; s.max = s.dur; }
+          if (!s.done) trainSave(key).catch(function () {});
+          trainPaint(key);
+        });
+        var btn = bar && bar.querySelector('.train-done');
+        if (btn) btn.addEventListener('click', function () {
+          if (!trainCanComplete(s) || s.done) return;
+          btn.disabled = true;
+          s.done = true;
+          s.doneAt = new Date();
+          trainSave(key, true)
+            .then(function () { trainPaint(key); })
+            .catch(function (err) {
+              s.done = false;
+              trainPaint(key);
+              window.alert((err && err.message) || 'Could not save. Check your connection and try again.');
+            });
+        });
+      }
       if (!(base in UNIT_VIDEO_CHECKED)) {
         UNIT_VIDEO_CHECKED[base] = fetch(base + '.mp4', { method: 'HEAD' })
           .then(function (r) {
@@ -4260,6 +4434,79 @@
       UNIT_VIDEO_CHECKED[base].then(function (ok) {
         if (!ok) missing();
       });
+    });
+  }
+
+  // Everyone's own training list on Home: one video per unit they serve in,
+  // plus the family leader video for assigned family leaders.
+  function trainingListFor(data) {
+    var seen = {};
+    var list = [];
+    (data.unitContexts || []).forEach(function (c) {
+      if (c.browseOnly) return;
+      var key = UNIT_VIDEOS[c.unitId];
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      list.push({ key: key, unitId: c.unitId, title: key === 'small-groups' ? 'Small Groups onboarding' : c.unitLabel + ' onboarding' });
+    });
+    var fam = primaryFamilyLeaderContext(data);
+    if (fam && !seen['family-leaders']) list.push({ key: 'family-leaders', unitId: fam.unitId, title: 'Family leader onboarding' });
+    return list;
+  }
+
+  function renderTrainingHome(data) {
+    var home = $('tab-home');
+    if (!home) return;
+    var el = $('home-training');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'home-training';
+      el.className = 'ng-surface p-5 home-training';
+      var after = $('home-live');
+      if (after && after.parentNode === home) home.insertBefore(el, after.nextSibling);
+      else home.insertBefore(el, home.firstChild);
+    }
+    var list = trainingListFor(data);
+    if (!list.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    el.innerHTML =
+      '<div class="home-training-head"><div><h3 class="font-semibold text-slate-900"><i class="fas fa-circle-play text-brand mr-2" aria-hidden="true"></i>Your training videos</h3>' +
+      '<p class="text-xs text-slate-500 mt-1">Watch each one to the end, then tap <strong>Mark complete</strong>.</p></div>' +
+      '<span id="home-training-count" class="train-count" data-keys="' + list.map(function (v) { return v.key; }).join(',') + '"></span></div>' +
+      list.map(function (v, i) {
+        return '<details class="train-item"' + (i === 0 ? ' open' : '') + '><summary><span class="train-item-title">' + escapeHtml(v.title) + '</span>' +
+          '<span class="train-chip" data-train-chip="' + v.key + '">Not started</span><i class="fas fa-chevron-down train-item-chev" aria-hidden="true"></i></summary>' +
+          '<div class="train-item-body">' + trainingPlayerHtml(v.key, v.unitId, '') + '</div></details>';
+      }).join('');
+    bindUnitVideos(el);
+    list.forEach(function (v) { trainLoad(v.key).then(function () { trainPaint(v.key); }); });
+    trainPaintCount();
+  }
+
+  // Leaders see who has finished their unit's video, on each roster card under My members.
+  function trainFillRosters(list, leaders) {
+    if (!db || !list) return;
+    leaders.forEach(function (c) {
+      var key = UNIT_VIDEOS[c.unitId];
+      if (!key) return;
+      var card = list.querySelector('.my-members-unit[data-unit-id="' + c.unitId + '"]');
+      if (!card) return;
+      db.collection('nigeria_training_progress').where('unitId', '==', c.unitId).get()
+        .then(function (snap) {
+          var done = {};
+          snap.forEach(function (d) { var x = d.data(); if (x.completed === true && x.key === key) done[x.uid] = true; });
+          card.querySelectorAll('[data-roster-uid]').forEach(function (row) {
+            var uid = row.getAttribute('data-roster-uid');
+            if (!uid || uid.indexOf('wf_') === 0) return;
+            var line = row.querySelector('.flex.items-center.gap-2.flex-wrap');
+            if (!line || line.querySelector('.train-badge')) return;
+            var b = document.createElement('span');
+            b.className = 'train-badge' + (done[uid] ? ' is-done' : '');
+            b.textContent = done[uid] ? 'Video \u2713' : 'Video not done';
+            line.appendChild(b);
+          });
+        })
+        .catch(function () {});
     });
   }
 
@@ -4845,6 +5092,7 @@
     showSuperUserChrome();
     renderSidebar(data);
     renderHomeTab(data);
+    try { renderTrainingHome(data); } catch (e) {}
     renderUnitsTab(data);
     try { renderGlobalRoles(data); } catch (e) {}
     renderReportsTab(data);

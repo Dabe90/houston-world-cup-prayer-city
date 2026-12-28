@@ -90,6 +90,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Training video progress: one document per person per video ({uid}__{videoKey}).
+    // People write only their own; completed needs the whole video watched and can't be undone.
+    // Readable by the person, coordinators (super users) and members of the same unit (leaders see who finished).
+    match /nigeria_training_progress/{docId} {
+      allow read: if request.auth != null
+        && (resource == null
+            || resource.data.uid == request.auth.uid
+            || isNigeriaSuperUser()
+            || nigeriaCanAccessUnit(resource.data.unitId));
+      allow create, update: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && docId == request.auth.uid + '__' + request.resource.data.key
+        && request.resource.data.maxWatched is number
+        && request.resource.data.duration is number
+        && request.resource.data.maxWatched <= request.resource.data.duration + 1
+        && (request.resource.data.completed != true
+            || request.resource.data.maxWatched >= request.resource.data.duration - 3)
+        && (resource == null || resource.data.completed != true || request.resource.data.completed == true);
+      allow delete: if false;
+    }
+
     match /nigeria_attendance/{attendanceId} {
       allow read: if request.auth != null
         && (isNigeriaSuperUser()
