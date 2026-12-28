@@ -40,6 +40,9 @@ module.exports = async function handler(req, res) {
     return;
   }
   var path = String(body.path || '');
+  // The hub is served at /ng-hub; count it with its file name so totals stay in one place.
+  if (path === '/ng-hub' || path === '/ng-hub/') path = '/ddbs-nig.html';
+  if (path === '/ng/') path = '/ng';
   var phase = body.phase === 'readable' ? 'readable' : body.phase === 'arrived' ? 'arrived' : '';
   var session = String(body.session || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
   var screen = body.screen === 'phone' ? 'phone' : 'wide';
