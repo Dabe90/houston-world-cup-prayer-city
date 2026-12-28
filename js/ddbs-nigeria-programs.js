@@ -191,7 +191,7 @@
   var EVENTS_2027 = [
     // January
     y27(1, 4, 9, 'Fasting and Prayer'),
-    y27(1, 4, 30, 'Jesus March Pre-Prayer'),
+    y27(1, 4, 30, 'Bring Forth'),
     y27(1, 27, 31, '10th Year Anniversary: Bring Forth'),
     y27(1, 30, null, 'Jesus March Nigeria'),
     m27(1, 6, 'Thank You, Jesus'),

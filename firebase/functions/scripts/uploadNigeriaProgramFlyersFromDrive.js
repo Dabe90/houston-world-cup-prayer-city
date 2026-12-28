@@ -25,7 +25,7 @@ let RUN_YEAR = 2026;
 
 const JANUARY_2027_TEMPLATES = [
   { month: 1, day: 4, endDay: 9, title: 'Fasting and Prayer', dateKeySuffix: '-01-04' },
-  { month: 1, day: 4, endDay: 30, title: 'Jesus March Pre-Prayer', dateKeySuffix: '-01-04' },
+  { month: 1, day: 4, endDay: 30, title: 'Bring Forth', dateKeySuffix: '-01-04' },
   { month: 1, day: 27, endDay: 31, title: '10th Year Anniversary: Bring Forth', dateKeySuffix: '-01-27' },
   { month: 1, day: 30, title: 'Jesus March Nigeria', dateKeySuffix: '-01-30' },
 ];
@@ -202,6 +202,9 @@ function scoreMatch(fileName, title, event) {
   let score = hit / Math.max(words.length, 1);
   const parsed = parseFlyerDateFromName(fileName, event && event.year);
   if (parsed && event && event.dateKey === parsed) score += 0.55;
+  if (t === 'bring forth' && /teaching[_\s-]*series/i.test(f)) score += 0.55;
+  if (t === 'bring forth' && /main[_\s-]*flyer/i.test(f) && !/teaching[_\s-]*series/i.test(f)) score -= 0.4;
+  if (/anniversary/i.test(t) && /main[_\s-]*flyer/i.test(f) && !/teaching[_\s-]*series/i.test(f)) score += 0.25;
   return score;
 }
 
